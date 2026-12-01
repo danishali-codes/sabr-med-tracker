@@ -314,3 +314,47 @@ export function nextDueDate(s: Schedule, from: DateKey): DateKey | null {
   }
   return null;
 }
+
+/** True for schedules that aren't every single day (weekly, monthly, specific weekdays, intervals, cycles). */
+export function isNonDaily(med: Pick<Medication, 'schedule'>): boolean {
+  const p = med.schedule.pattern;
+  switch (p.kind) {
+    case 'daily':
+    case 'asNeeded':
+      return false;
+    case 'weekdays':
+      return p.days.length > 0 && p.days.length < 7;
+    case 'interval':
+      return p.unit === 'week' || p.every > 1;
+    case 'cycle':
+      return p.offDays > 0;
+    case 'monthly':
+      return true;
+  }
+}
+
+/**
+ * Unanswered doses from the most recent earlier due date of non-daily medicines (e.g. a weekly
+ * Sunday dose that still hasn't been taken on Monday). Never carries over a med that is due again
+ * today so you are never nudged to double-dose.
+ */
+export function overdueDoses(meds: Medication[], logs: Map<string, DoseLog>, today: DateKey, maxLookback = 14): ScheduledDose[] {
+  const out: ScheduledDose[] = [];
+  for (const med of meds) {
+    if (med.archived || med.machine || med.check || !isNonDaily(med)) continue;
+    if (isMedDueOn(med, today)) continue;
+    const added = toDateKey(new Date(med.createdAt));
+    const firstTracked = added > med.schedule.startDate ? added : med.schedule.startDate;
+    for (let i = 1; i <= maxLookback; i++) {
+      const date = addDays(today, -i);
+      if (date < firstTracked) break;
+      if (!isMedDueOn(med, date)) continue;
+      for (const d of dosesOn([med], date)) {
+        if (!logs.has(d.slot)) out.push(d);
+      }
+      // Only carry over the single most recent missed period.
+      break;
+    }
+  }
+  return out.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.time !== b.time ? (a.time < b.time ? -1 : 1) : a.medId.localeCompare(b.medId)));
+}

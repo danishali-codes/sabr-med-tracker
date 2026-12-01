@@ -204,7 +204,15 @@ interface ReminderData {
 }
 
 function readData(data: unknown): ReminderData | null {
-  const d = data as Partial<ReminderData> | null;
+  let raw = data;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  const d = raw as Partial<ReminderData> | null;
   if (!d || typeof d.date !== 'string' || typeof d.time !== 'string' || !Array.isArray(d.medIds)) return null;
   const slots = Array.isArray(d.slots) && d.slots.length === d.medIds.length ? (d.slots as string[]) : null;
   return { date: d.date, time: d.time, medIds: d.medIds as string[], slots, group: typeof d.group === 'string' ? d.group : null };
@@ -222,14 +230,14 @@ type DoseRef = { slot: string; medId: string; date: string; time: string };
 export async function answerDoses(
   doses: DoseRef[],
   status: DoseStatus,
-  opts: { now?: Date; replace?: boolean; group?: string | null } = {},
+  opts: { now?: Date; replace?: boolean; group?: string | null; amount?: number | null } = {},
 ) {
   const now = opts.now ?? new Date();
   const low: Medication[] = [];
   const taken: string[] = [];
   for (const d of doses) {
     if (!opts.replace && repo.getLog(d.slot)) continue; // already answered somewhere else
-    low.push(...repo.setDose(d, status, now));
+    low.push(...repo.setDose(d, status, now, { amount: opts.amount }));
     if (status === 'taken') taken.push(d.medId);
   }
   if (taken.length) await startFoodTimer(taken, now).catch(() => {});
@@ -267,9 +275,16 @@ export async function snoozeGroup(group: string, minutes = repo.getSettings().sn
  * Handles a tap on Taken / Snooze / Skip. Runs both from the app and from the
  * background task (Android runs it even when the app is closed). Repeating it is harmless.
  */
-export async function handleReminderAction(actionId: string, rawData: unknown) {
+export async function handleReminderAction(actionId: string, rawData: unknown, notificationId?: string) {
+  const isButton = actionId === ACTION_TAKEN || actionId === ACTION_SKIP || actionId === ACTION_MISSED || actionId === ACTION_SNOOZE;
+  if (!isButton) return; // A plain tap opens the app; nothing to record.
+
   const data = readData(rawData);
-  if (!data) return;
+  if (!data) {
+    // Even for notifications without dose data (e.g. the test reminder), clear it when a button is tapped.
+    if (notificationId) await Notifications.dismissNotificationAsync(notificationId).catch(() => {});
+    return;
+  }
   const group = data.group ?? groupKey(data.date, data.time);
   if (actionId === ACTION_TAKEN || actionId === ACTION_SKIP || actionId === ACTION_MISSED) {
     // The doses as scheduled that day, so each is logged with its own time.
@@ -288,7 +303,8 @@ export async function handleReminderAction(actionId: string, rawData: unknown) {
   } else if (actionId === ACTION_SNOOZE) {
     await snoozeGroup(group);
   }
-  // A plain tap opens the app; nothing to record.
+  // Android action buttons do not auto-dismiss the notification, so dismiss it explicitly too.
+  if (notificationId) await Notifications.dismissNotificationAsync(notificationId).catch(() => {});
 }
 
 export async function notifyLowStock(meds: Medication[]) {

@@ -12,12 +12,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { Appearance, AppState, useColorScheme } from 'react-native';
 import { popup, PopupHost } from '../components/Popup';
+import { BadgeUnlockHost } from '../components/BadgeUnlockModal';
+import { extractNotificationData } from '../domain/reminders';
 import { phoneTimeZone } from '../domain/schedule';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useSettings } from '../hooks/useData';
 import { registerBackgroundTasks } from '../notifications/background';
 import { pushToWatchNow } from '../wear/sync';
 import { handleReminderAction, rescheduleAll, setupNotifications } from '../notifications/reminders';
+import { refreshSurfaces } from '../surfaces';
 import { black, dark, FONT, light, ThemeContext } from '../theme';
 import { refreshWidget } from '../widget/update';
 import * as repo from '../db/repo';
@@ -64,16 +67,28 @@ export default function RootLayout() {
     syncNow().catch(() => {});
     autoBackupIfDue().catch(() => {});
 
-    // Buttons pressed while the app is open (Android also runs the background task; handling is idempotent).
-    const responses = Notifications.addNotificationResponseReceivedListener((r) => {
-      const data = r.notification.request.content.data as { check?: boolean; medIds?: string[]; slots?: string[]; date?: string } | undefined;
+    const onResponse = (r: Notifications.NotificationResponse) => {
+      const payload = extractNotificationData(r.notification.request.content);
+      const data = payload as { check?: boolean; medIds?: string[]; slots?: string[]; date?: string } | null | undefined;
       // Tapping a check reminder opens the reading form for it.
       if (r.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER && data?.check && data.medIds?.[0]) {
         router.push({ pathname: '/check/log', params: { id: data.medIds[0], slot: data.slots?.[0] ?? '', date: data.date ?? '' } });
         return;
       }
-      handleReminderAction(r.actionIdentifier, r.notification.request.content.data).catch((e) => console.warn(e));
-    });
+      handleReminderAction(r.actionIdentifier, payload, r.notification.request.identifier)
+        .then(() => refreshSurfaces())
+        .catch((e) => console.warn(e));
+    };
+
+    // Process any response that launched or woke the app before listeners attached.
+    const last = Notifications.getLastNotificationResponse();
+    if (last) {
+      onResponse(last);
+      Notifications.clearLastNotificationResponse();
+    }
+
+    // Buttons pressed while the app is open (Android also runs the background task; handling is idempotent).
+    const responses = Notifications.addNotificationResponseReceivedListener(onResponse);
     checkTimeZone();
     const appState = AppState.addEventListener('change', (s) => {
       if (s === 'active') {
@@ -133,6 +148,7 @@ export default function RootLayout() {
             <Stack.Screen name="profile" options={{ title: 'Health profile' }} />
           </Stack>
           <PopupHost />
+          <BadgeUnlockHost />
           </AppLockGate>
         </ThemeProvider>
       </ThemeContext.Provider>

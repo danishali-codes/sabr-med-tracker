@@ -5,9 +5,10 @@ import { router } from 'expo-router';
 import Svg, { Line, Polyline } from 'react-native-svg';
 import { Screen } from '../../components/Screen';
 import { HeatLegend, MonthHeatmap, YearHeatmap } from '../../components/Heatmap';
+import { popup } from '../../components/Popup';
 import { Card, FadeIn, PressableScale, SectionTitle, Text } from '../../components/ui';
 import { addDays, parseDateKey, weekdayOf } from '../../domain/dates';
-import { adherence, consistency, consistencySeries, FREEZE_EVERY, MAX_FREEZES, nextMilestone } from '../../domain/progress';
+import { adherence, consistency, consistencySeries, FREEZE_EVERY, MAX_FREEZES, nextMilestone, sortBadges } from '../../domain/progress';
 import { lastMonth } from '../../domain/insights';
 import { monthName } from '../../domain/dates';
 import { useProgress, useSettings } from '../../hooks/useData';
@@ -18,8 +19,8 @@ export default function ProgressScreen() {
   const s = useStyles();
   const { today, progress, badges: allBadges, byDate, summaries } = useProgress();
   const settings = useSettings();
-  // Hidden badges stay a surprise: not listed or counted until they're earned.
-  const badges = allBadges.filter((b) => !b.hidden || b.has);
+  // Hidden badges stay a surprise: not listed or counted until they're earned. Earned badges sit at the top.
+  const badges = sortBadges(allBadges.filter((b) => !b.hidden || b.has));
   const last30 = summaries.slice(-31, -1);
   const pct30 = adherence(last30);
   const onTimePct = progress.totalTaken ? Math.round((progress.totalOnTime / progress.totalTaken) * 100) : null;
@@ -186,9 +187,18 @@ export default function ProgressScreen() {
         <SectionTitle right={<Text style={s.count}>{earned}/{badges.length}</Text>}>Badges</SectionTitle>
         <View style={s.badges}>
           {badges.map((b) => (
-            <View key={b.id} style={[s.badge, !b.has && { opacity: 0.45 }]}>
+            <PressableScale
+              key={b.id}
+              onPress={() => popup(b.name, b.has ? `${b.description}\n\nEarned!` : b.description)}
+              style={[s.badge, b.has ? { borderWidth: 1.5, borderColor: c.primary + '55' } : { opacity: 0.45 }]}
+            >
               <View style={[s.badgeIcon, { backgroundColor: b.has ? c.primarySoft : c.sunken }]}>
                 <Ionicons name={(b.has ? b.icon : 'lock-closed-outline') as keyof typeof Ionicons.glyphMap} size={26} color={b.has ? c.primary : c.faint} />
+                {b.has ? (
+                  <View style={[s.badgeCheck, { backgroundColor: c.good }]}>
+                    <Ionicons name="checkmark" size={10} color="#fff" />
+                  </View>
+                ) : null}
               </View>
               <Text style={s.badgeName} numberOfLines={1}>
                 {b.name}
@@ -196,7 +206,7 @@ export default function ProgressScreen() {
               <Text style={s.badgeDesc} numberOfLines={2}>
                 {b.description}
               </Text>
-            </View>
+            </PressableScale>
           ))}
         </View>
       </FadeIn>
@@ -301,18 +311,28 @@ const useStyles = makeStyles((c) => ({
   barSub: { fontSize: 10, fontWeight: '600', color: c.faint },
   hint: { fontSize: 12, color: c.muted, marginTop: 12 },
   count: { fontSize: 14, fontWeight: '800', color: c.muted },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   badge: {
-    width: '31.5%',
+    width: '31%',
     backgroundColor: c.card,
     borderRadius: 22,
     padding: 12,
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 2,
     borderWidth: c.dark ? 1 : 0,
     borderColor: c.border,
   },
   badgeIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  badgeCheck: {
+    position: 'absolute',
+    right: -1,
+    bottom: -1,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badgeName: { fontSize: 12, fontWeight: '900', color: c.text, textAlign: 'center' },
   badgeDesc: { fontSize: 10, color: c.muted, textAlign: 'center', marginTop: 2, fontWeight: '600' },
 }));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysOfSupply, describeDose, formatAmount, isLowStock, normalizeMed, parseAmount, unitsPerDay } from '../dose';
+import { daysOfSupply, describeDose, formatAmount, isLowStock, isPartialLog, normalizeMed, parseAmount, partialChoices, unitsPerDay } from '../dose';
 import type { Medication } from '../types';
 
 const base: Medication = {
@@ -55,5 +55,18 @@ describe('dose', () => {
     expect(m.strength).toBe('250 mg');
     expect(m.amount).toBe(2);
     expect('dose' in m).toBe(false);
+  });
+
+  it('detects partial doses and suggests quick-pick partial amounts', () => {
+    expect(isPartialLog({ status: 'taken', amount: 1 }, { amount: 2 })).toBe(true);
+    expect(isPartialLog({ status: 'taken', amount: 2 }, { amount: 2 })).toBe(false);
+    expect(isPartialLog({ status: 'taken', amount: null }, { amount: 2 })).toBe(false);
+    expect(isPartialLog({ status: 'skipped', amount: 1 }, { amount: 2 })).toBe(false);
+
+    expect(partialChoices({ amount: 2, form: 'pill' })).toEqual([0.5, 1, 1.5]);
+    expect(partialChoices({ amount: 3, form: 'pill' })).toEqual([0.5, 1, 2]);
+    expect(partialChoices({ amount: 2, form: 'capsule' })).toEqual([1]);
+    expect(partialChoices({ amount: 1, form: 'pill' })).toEqual([0.25, 0.5, 0.75]);
+    expect(partialChoices({ amount: 10, form: 'liquid' })).toEqual([2.5, 5, 7.5]);
   });
 });

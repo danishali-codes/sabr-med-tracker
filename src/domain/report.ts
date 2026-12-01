@@ -238,7 +238,7 @@ export function reportHtml(
   <div class="totals">
     <div class="tile"><b>${pct(r.totals.adherence)}</b>Doses taken</div>
     <div class="tile"><b>${r.totals.onTime}</b>On time</div>
-    <div class="tile"><b>${r.totals.late}</b>Late, same day</div>
+    <div class="tile"><b>${r.totals.late}</b>Late</div>
     <div class="tile"><b>${r.totals.missed}</b>Missed</div>
     <div class="tile"><b>${r.totals.skipped}</b>Skipped on purpose</div>
   </div>
@@ -256,7 +256,7 @@ export function reportHtml(
       : ''
   }
   ${opts.readings?.length ? readingsHtml(opts.readings, opts.sugarUnit ?? 'mgdl') : ''}
-  <footer>Made with Sabr on ${formatDateLong(toDateKey(opts.generatedAt))}. "Late" means taken the same day but outside the on-time window (more than ${opts.windowMinutes} minutes from the scheduled time). This report is based on what was logged in the app.</footer>
+  <footer>Made with Sabr on ${formatDateLong(toDateKey(opts.generatedAt))}. "Late" means taken outside the on-time window (more than ${opts.windowMinutes} minutes from the scheduled time, or on another day). This report is based on what was logged in the app.</footer>
   </body></html>`;
 }
 

@@ -20,9 +20,10 @@ export function Screen({
   title,
   subtitle,
   right,
+  header,
   children,
   ...props
-}: ScrollViewProps & { title: string; subtitle?: string; right?: ReactNode; children: ReactNode }) {
+}: ScrollViewProps & { title: string; subtitle?: string; right?: ReactNode; header?: ReactNode; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const s = useStyles();
@@ -34,13 +35,15 @@ export function Screen({
         {...props}
         contentContainerStyle={[{ paddingTop: insets.top + 12, paddingBottom: barTop + 32, paddingHorizontal: 18 }, props.contentContainerStyle]}
       >
-        <View style={s.header}>
-          <View style={{ flex: 1 }}>
-            {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
-            <Text style={s.title}>{title}</Text>
+        {header ?? (
+          <View style={s.header}>
+            <View style={{ flex: 1 }}>
+              {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
+              <Text style={s.title}>{title}</Text>
+            </View>
+            {right ?? <SettingsButton />}
           </View>
-          {right ?? <SettingsButton />}
-        </View>
+        )}
         {children}
       </ScrollView>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: undefined, height: insets.top, backgroundColor: c.bg }]} />

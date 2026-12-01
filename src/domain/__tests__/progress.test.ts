@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, eachDay } from '../dates';
-import { BADGES, COINS, adherence, computeProgress, isGoldDay, medDays, medStreak, summarizeDay, type DaySummary } from '../progress';
+import { BADGES, COINS, adherence, computeProgress, isGoldDay, medDays, medStreak, sortBadges, summarizeDay, type DaySummary } from '../progress';
 import { indexLogs, slotKey } from '../schedule';
 import type { DoseLog, Medication } from '../types';
 
@@ -183,5 +183,37 @@ describe("I didn't take it (missed)", () => {
     const done = ['2026-11-02', '2026-11-03'].flatMap((d) => [take('a', d, '08:00', local(d, 8)), take('a', d, '20:00', local(d, 20))]);
     expect(medStreak(meds[0], indexLogs(done), '2026-11-04')).toBe(2);
     expect(medStreak(meds[0], indexLogs([...done, miss('a', '2026-11-04', '08:00')]), '2026-11-04')).toBe(0);
+  });
+});
+
+describe('badges and sorting', () => {
+  it('has unique ids across the expanded badge list and sorts earned badges to the top', () => {
+    expect(BADGES.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(BADGES.length);
+
+    const p = computeProgress(eachDay('2026-11-01', '2026-11-07').map((d) => ({ ...day('complete'), date: d })));
+    expect(p.goldDays).toBe(7);
+    expect(p.bestGoldStreak).toBe(7);
+    expect(p.weekendPerfectDays).toBe(2); // Sun Nov 1 + Sat Nov 7
+
+    const withState = BADGES.map((b) => ({ ...b, has: b.earned(p) }));
+    const sorted = sortBadges(withState);
+    const firstLocked = sorted.findIndex((b) => !b.has);
+    expect(firstLocked).toBeGreaterThan(0);
+    expect(sorted.slice(0, firstLocked).every((b) => b.has)).toBe(true);
+    expect(sorted.slice(firstLocked).every((b) => !b.has)).toBe(true);
+  });
+
+  it('a weekly Sunday dose taken on Monday completes Sunday as late without breaking the streak', () => {
+    const weekly: Medication = {
+      ...med('w', ['09:00']),
+      schedule: { pattern: { kind: 'interval', every: 1, unit: 'week' }, times: ['09:00'], startDate: '2026-11-01' },
+    };
+    const logs = indexLogs([take('w', '2026-11-01', '09:00', local('2026-11-02', 11, 0))]);
+    const s = summarizeDay([weekly], logs, '2026-11-01', '2026-11-02', 60);
+    expect(s.status).toBe('complete');
+    expect(s.taken).toBe(1);
+    expect(s.late).toBe(1);
+    expect(isGoldDay(s)).toBe(false);
   });
 });

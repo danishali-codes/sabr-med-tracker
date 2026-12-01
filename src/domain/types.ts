@@ -260,6 +260,8 @@ export interface DoseLog {
   status: DoseStatus;
   /** ISO timestamp of when it was taken or skipped. */
   at: string;
+  /** Units actually taken when less than the prescribed dose; null/omitted means the full dose. */
+  amount?: number | null;
 }
 
 /** A dose the schedule says is due. */

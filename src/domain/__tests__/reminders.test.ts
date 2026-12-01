@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupFromReminderId, planReminders } from '../reminders';
+import { extractNotificationData, groupFromReminderId, planReminders } from '../reminders';
 import { slotKey } from '../schedule';
 import { DEFAULT_SETTINGS, type DoseLog, type Medication } from '../types';
 
@@ -62,5 +62,17 @@ describe('planReminders', () => {
   it('parses the group back out of an id', () => {
     expect(groupFromReminderId('dose:2026-11-17|08:00|2')).toBe('2026-11-17|08:00');
     expect(groupFromReminderId('other')).toBeNull();
+  });
+
+  it('extracts notification payload from Android raw background dataString and foreground data', () => {
+    const payload = { date: '2026-11-17', time: '08:00', medIds: ['a'], slots: ['a|2026-11-17|08:00'] };
+    // Raw Android TaskManager bundle only populates dataString (no data property).
+    expect(extractNotificationData({ title: 'Time', dataString: JSON.stringify(payload) })).toEqual(payload);
+    // Empty data object alongside dataString still falls back to dataString.
+    expect(extractNotificationData({ data: {}, dataString: JSON.stringify(payload) })).toEqual(payload);
+    // Foreground mapped content has data directly.
+    expect(extractNotificationData({ data: payload })).toEqual(payload);
+    // Malformed JSON never throws.
+    expect(extractNotificationData({ dataString: '{bad json' })).toBeNull();
   });
 });

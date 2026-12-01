@@ -10,8 +10,9 @@ import { recalcFoodTimer, startFoodTimer } from './notifications/food';
 export async function logDose(
   dose: { slot: string; medId: string; date: DateKey; time: string },
   status: DoseStatus | null,
+  opts: { amount?: number | null; at?: Date } = {},
 ) {
-  if (status) return answerDoses([dose], status, { replace: true });
+  if (status) return answerDoses([dose], status, { replace: true, now: opts.at, amount: opts.amount });
   repo.setDose(dose, null);
   await rescheduleAll().catch((e) => console.warn('reschedule failed', e));
 }

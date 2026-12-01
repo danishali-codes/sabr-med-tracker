@@ -87,3 +87,16 @@ export function pickTime(initial: TimeOfDay): Promise<TimeOfDay | null> {
     });
   });
 }
+
+/** Opens the date picker on its own (Android), resolving with the picked date or null when cancelled. */
+export function pickDate(initial: DateKey, maxDate?: Date): Promise<DateKey | null> {
+  return new Promise((resolve) => {
+    if (Platform.OS !== 'android') return resolve(null);
+    DateTimePickerAndroid.open({
+      value: dateFromKey(initial),
+      mode: 'date',
+      maximumDate: maxDate,
+      onChange: (e, d) => resolve(e.type === 'set' && d ? toDateKey(d) : null),
+    });
+  });
+}

@@ -6,6 +6,30 @@ every screen, light and dark, are in [docs/screenshots](docs/screenshots).
 <!-- Each "## x.y" heading becomes a release named vx.y.0. "commit:" pins the release to
      an older commit; without it the release points at the merge that added the heading. -->
 
+## 0.21
+
+Day switcher on Today, taking weekly and non-daily medicines on another day, partial dosages, 43 badges with unlock celebrations, and fixed notification action buttons.
+
+### Today day switcher
+- Step back and forth through days right from the Today header using the left and right arrows, or tap any day in the week strip to jump straight to it.
+- Tap Back to Today (or the day title) to return to today at any time.
+- Past days show what was logged and your mood note; future days show what is scheduled with safe skip and early-take options.
+
+### Weekly and non-daily doses on another day
+- Missed a weekly, monthly, or non-daily medicine? It now stays visible in a "Still due" card on Today until you take it, skip it, or mark it missed (and clears automatically once the next due day arrives so you're never nudged to double-dose).
+- Take it today (counted as late, keeping your streak intact), pick any earlier date and time, or take a future non-daily dose early.
+
+### Partial dosages
+- Tap any dose to log a partial amount (for example 1 tablet instead of 2) with quick-pick chips or a custom amount.
+- Stock deducts only what you actually took, and you can tap "Take remaining" later to finish the full dose.
+
+### Badges and celebration
+- Expanded the badge collection to 43 badges across streaks, total doses, punctuality, gold days, perfect months, resilience and hidden surprises.
+- Earned badges now sit at the top of the Badges grid on Progress, and unlocking a badge plays an animated medal celebration with confetti.
+
+### Notification bar fix
+- Fixed Taken, Snooze, Skip and Didn't take buttons on Android notifications not firing in the background, and ensured notifications dismiss cleanly when an action button is pressed.
+
 ## 0.20
 
 The Health tab is now a dashboard of your health data, and the Samsung Health switch lives in Settings.

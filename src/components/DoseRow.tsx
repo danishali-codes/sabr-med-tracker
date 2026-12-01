@@ -7,15 +7,16 @@ import { deleteReading, logDose, snoozeDoses } from '../actions';
 import { formatReading, readingLevelLabel, readingTone } from '../domain/checks';
 import * as repo from '../db/repo';
 import { useSettings } from '../hooks/useData';
-import { formatTime, timeFromDate, toDateKey } from '../domain/dates';
-import { describeDose } from '../domain/dose';
+import { diffDays, formatDateShort, formatTime, timeFromDate, toDateKey, weekdayOf, weekdayShort } from '../domain/dates';
+import { describeDose, formatAmount, isPartialLog, partialChoices, units } from '../domain/dose';
 import { foodLabel } from '../domain/routines';
-import { punctuality } from '../domain/schedule';
+import { isNonDaily, punctuality } from '../domain/schedule';
 import type { DoseLog, Medication, ScheduledDose } from '../domain/types';
 import { makeStyles, useTheme } from '../theme';
 import { MedIcon } from './MedIcon';
+import { PartialDoseModal } from './PartialDoseModal';
 import { ActionSheet, Text, type SheetAction } from './ui';
-import { askTakenTime } from './takenTime';
+import { askTakenDateTime, askTakenTime } from './takenTime';
 
 export function DoseRow({
   dose,
@@ -23,17 +24,22 @@ export function DoseRow({
   log,
   windowMinutes,
   showTime,
+  showDate,
+  future,
 }: {
   dose: ScheduledDose;
   med: Medication;
   log?: DoseLog;
   windowMinutes: number;
   showTime?: boolean;
+  showDate?: boolean;
+  future?: boolean;
 }) {
   const c = useTheme();
   const s = useStyles();
   const pop = useRef(new Animated.Value(1)).current;
   const taken = log?.status === 'taken';
+  const partial = isPartialLog(log, med);
   const skipped = log?.status === 'skipped';
   // "I didn't take it": an honest miss, unlike Skip, which is on purpose and neutral.
   const missed = log?.status === 'missed';
@@ -48,12 +54,17 @@ export function DoseRow({
   }, [taken, pop]);
 
   const [sheet, setSheet] = useState(false);
+  const [partialOpen, setPartialOpen] = useState(false);
   const options = () => setSheet(true);
-  const isToday = dose.date === toDateKey(new Date());
+  const todayKey = toDateKey(new Date());
+  const isToday = dose.date === todayKey;
+  const isPastDose = diffDays(dose.date, todayKey) > 0;
   // A machine (CPAP...) is checked in, not taken, and is never early or late.
   const machine = !!med.machine;
   // A check (blood sugar, blood pressure) is answered with a reading.
   const check = !!med.check;
+  const nonDaily = !check && !machine && isNonDaily(med);
+  const canPartial = !check && !machine && partialChoices(med).length > 0;
   const settings = useSettings();
   // Looked up whatever the status, so a reading is never hidden and logged twice.
   const reading = check && log ? repo.getReadingForSlot(dose.slot, dose.date) : null;
@@ -65,34 +76,77 @@ export function DoseRow({
     await logDose(dose, 'skipped');
   };
   const undo = () => (reading ? deleteReading(reading) : logDose(dose, null));
-  const actions: SheetAction[] = [
-    ...(check ? [{ label: reading ? 'Change the reading' : 'Log the reading', icon: 'create-outline' as const, onPress: openReading }] : []),
-    ...(!taken && !check ? [{ label: machine ? 'Used it' : 'Taken', icon: 'checkmark-circle-outline' as const, onPress: () => logDose(dose, 'taken') }] : []),
-    ...(!taken && !check
-      ? [{ label: machine ? 'Used it earlier, pick the time' : 'Taken earlier, pick the time', icon: 'time-outline' as const, onPress: () => askTakenTime([dose]) }]
-      : []),
-    ...(taken && !check
-      ? [{ label: machine ? 'Change the time used' : 'Change the time taken', icon: 'time-outline' as const, onPress: () => askTakenTime([dose], new Date(log!.at)) }]
-      : []),
-    ...(!log && isToday
-      ? [10, 30, 60].map((m) => ({
-          label: m === 60 ? 'Remind me in 1 hour' : `Remind me in ${m} minutes`,
-          icon: 'alarm-outline' as const,
-          onPress: () => snoozeDoses(dose.date, dose.time, m),
-        }))
-      : []),
-    ...(machine && taken
-      ? [{ label: 'Add hours and notes', icon: 'create-outline' as const, onPress: () => router.push({ pathname: '/machine/night', params: { id: med.id, date: dose.date } }) }]
-      : []),
-    ...(!skipped ? [{ label: check ? 'Not today' : machine ? "Didn't use it" : 'Skip this dose', icon: 'remove-circle-outline' as const, onPress: skip }] : []),
-    ...(!missed && !check && !machine
-      ? [{ label: "I didn't take it", icon: 'close-circle-outline' as const, onPress: () => logDose(dose, 'missed') }]
-      : []),
-    ...(log ? [{ label: 'Undo', icon: 'arrow-undo-outline' as const, onPress: undo, destructive: true }] : []),
-  ];
+
+  const remaining = partial ? Math.round((med.amount - log!.amount!) * 1000) / 1000 : 0;
+  const takenDifferentDay = taken && toDateKey(new Date(log!.at)) !== dose.date;
+
+  const actions: SheetAction[] = future
+    ? [
+        ...(nonDaily && !taken
+          ? [{ label: 'Take early today', icon: 'checkmark-circle-outline' as const, onPress: () => logDose(dose, 'taken') }]
+          : []),
+        ...(nonDaily && !taken && canPartial
+          ? [{ label: 'Take partial dose today', icon: 'pie-chart-outline' as const, onPress: () => setPartialOpen(true) }]
+          : []),
+        ...(partial && remaining > 0
+          ? [{ label: `Take remaining ${units(med.form, remaining)}`, icon: 'checkmark-done-outline' as const, onPress: () => logDose(dose, 'taken', { amount: null }) }]
+          : []),
+        ...(!skipped ? [{ label: check ? 'Not that day' : machine ? "Won't use it" : 'Skip this dose', icon: 'remove-circle-outline' as const, onPress: skip }] : []),
+        ...(log ? [{ label: 'Undo', icon: 'arrow-undo-outline' as const, onPress: undo, destructive: true }] : []),
+      ]
+    : [
+        ...(check ? [{ label: reading ? 'Change the reading' : 'Log the reading', icon: 'create-outline' as const, onPress: openReading }] : []),
+        ...(!taken && !check
+          ? [
+              {
+                label: machine ? 'Used it' : isPastDose ? 'Taken today (late)' : 'Taken',
+                icon: 'checkmark-circle-outline' as const,
+                onPress: () => logDose(dose, 'taken'),
+              },
+            ]
+          : []),
+        ...(!taken && canPartial
+          ? [{ label: 'Take partial dose', icon: 'pie-chart-outline' as const, onPress: () => setPartialOpen(true) }]
+          : []),
+        ...(partial && remaining > 0
+          ? [{ label: `Take remaining ${units(med.form, remaining)}`, icon: 'checkmark-done-outline' as const, onPress: () => logDose(dose, 'taken', { amount: null }) }]
+          : []),
+        ...(taken && canPartial
+          ? [{ label: 'Change amount taken', icon: 'pie-chart-outline' as const, onPress: () => setPartialOpen(true) }]
+          : []),
+        ...(!taken && !check
+          ? [
+              nonDaily || isPastDose
+                ? { label: 'Taken on another day, pick date & time', icon: 'calendar-outline' as const, onPress: () => askTakenDateTime(dose) }
+                : { label: machine ? 'Used it earlier, pick the time' : 'Taken earlier, pick the time', icon: 'time-outline' as const, onPress: () => askTakenTime([dose]) },
+            ]
+          : []),
+        ...(taken && !check
+          ? [
+              nonDaily || takenDifferentDay
+                ? { label: 'Change date & time taken', icon: 'calendar-outline' as const, onPress: () => askTakenDateTime(dose, new Date(log!.at)) }
+                : { label: machine ? 'Change the time used' : 'Change the time taken', icon: 'time-outline' as const, onPress: () => askTakenTime([dose], new Date(log!.at)) },
+            ]
+          : []),
+        ...(!log && isToday
+          ? [10, 30, 60].map((m) => ({
+              label: m === 60 ? 'Remind me in 1 hour' : `Remind me in ${m} minutes`,
+              icon: 'alarm-outline' as const,
+              onPress: () => snoozeDoses(dose.date, dose.time, m),
+            }))
+          : []),
+        ...(machine && taken
+          ? [{ label: 'Add hours and notes', icon: 'create-outline' as const, onPress: () => router.push({ pathname: '/machine/night', params: { id: med.id, date: dose.date } }) }]
+          : []),
+        ...(!skipped ? [{ label: check ? 'Not today' : machine ? "Didn't use it" : 'Skip this dose', icon: 'remove-circle-outline' as const, onPress: skip }] : []),
+        ...(!missed && !check && !machine
+          ? [{ label: "I didn't take it", icon: 'close-circle-outline' as const, onPress: () => logDose(dose, 'missed') }]
+          : []),
+        ...(log ? [{ label: 'Undo', icon: 'arrow-undo-outline' as const, onPress: undo, destructive: true }] : []),
+      ];
 
   const toggle = () => {
-    if (log) return options();
+    if (log || future) return options();
     if (check) return openReading();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     logDose(dose, 'taken');
@@ -111,9 +165,28 @@ export function DoseRow({
   } else if (skipped && machine) {
     status = { text: 'Not used', color: c.muted };
   } else if (taken) {
-    const p = punctuality(dose, new Date(log!.at), windowMinutes);
-    const word = p === 'late' ? 'Late' : p === 'early' ? 'Early' : 'Taken';
-    status = { text: `${word} at ${formatTime(timeFromDate(new Date(log!.at)))}`, color: p === 'onTime' ? c.good : c.warn };
+    const takenAt = new Date(log!.at);
+    const takenDate = toDateKey(takenAt);
+    const dayDelta = diffDays(dose.date, takenDate);
+    const timeStr = formatTime(timeFromDate(takenAt));
+    const p = punctuality(dose, takenAt, windowMinutes);
+    if (partial) {
+      const amt = `${formatAmount(log!.amount!, med.form !== 'liquid')} of ${units(med.form, med.amount)}`;
+      const when =
+        dayDelta > 0
+          ? `${weekdayShort(weekdayOf(takenDate))} ${timeStr} (${dayDelta}d late)`
+          : dayDelta < 0
+            ? `${weekdayShort(weekdayOf(takenDate))} ${timeStr} (${Math.abs(dayDelta)}d early)`
+            : timeStr;
+      status = { text: `Partial (${amt}) · ${when}`, color: c.warn };
+    } else if (dayDelta !== 0) {
+      const dayWord = weekdayShort(weekdayOf(takenDate));
+      const tag = dayDelta > 0 ? `${dayDelta}d late` : `${Math.abs(dayDelta)}d early`;
+      status = { text: `Taken ${dayWord} at ${timeStr} (${tag})`, color: c.warn };
+    } else {
+      const word = p === 'late' ? 'Late' : p === 'early' ? 'Early' : 'Taken';
+      status = { text: `${word} at ${timeStr}`, color: p === 'onTime' ? c.good : c.warn };
+    }
   } else if (skipped) {
     status = { text: 'Skipped', color: c.muted };
   } else if (missed) {
@@ -124,46 +197,80 @@ export function DoseRow({
     <Pressable onPress={options} onLongPress={options} style={[s.row, log && { opacity: skipped ? 0.55 : missed ? 0.8 : 0.92 }]} delayLongPress={300}>
       {med.photo ? <Image source={{ uri: med.photo }} style={s.photo} accessibilityLabel={`Photo of ${med.name}`} /> : <MedIcon med={med} />}
       <View style={{ flex: 1 }}>
-        <Text style={[s.name, taken && s.nameDone]} numberOfLines={1}>
+        <Text style={[s.name, taken && !partial && s.nameDone]} numberOfLines={1}>
           {med.name}
         </Text>
         <Text style={s.sub} numberOfLines={1}>
-          {[showTime ? formatTime(dose.time) : null, describeDose(med), foodLabel(med.food, med.foodWaitMinutes)].filter(Boolean).join(' · ')}
+          {[
+            showDate ? `Due ${formatDateShort(dose.date)}` : null,
+            showTime ? formatTime(dose.time) : null,
+            describeDose(med),
+            foodLabel(med.food, med.foodWaitMinutes),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
         {dose.usualTime ? <Text style={s.moved}>Moved from {formatTime(dose.usualTime)}</Text> : null}
         {status ? <Text style={[s.status, { color: status.color }]}>{status.text}</Text> : null}
       </View>
-      <Pressable onPress={toggle} hitSlop={10} accessibilityRole="button" accessibilityLabel={log ? `${status?.text}. Change` : check ? `Log ${med.name}` : machine ? `Check in ${med.name}` : `Take ${med.name}`}>
+      <Pressable
+        onPress={toggle}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={
+          log ? `${status?.text}. Change` : future ? `Options for ${med.name}` : check ? `Log ${med.name}` : machine ? `Check in ${med.name}` : `Take ${med.name}`
+        }
+      >
         <Animated.View
           style={[
             s.check,
-            taken
-              ? { backgroundColor: c.good, borderColor: c.good }
-              : skipped
-                ? { backgroundColor: c.sunken, borderColor: c.sunken }
-                : missed
-                  ? { backgroundColor: c.sunken, borderColor: c.bad }
-                  : { borderColor: med.color },
+            partial
+              ? { backgroundColor: c.warnSoft, borderColor: c.warn }
+              : taken
+                ? { backgroundColor: c.good, borderColor: c.good }
+                : skipped
+                  ? { backgroundColor: c.sunken, borderColor: c.sunken }
+                  : missed
+                    ? { backgroundColor: c.sunken, borderColor: c.bad }
+                    : future
+                      ? { borderColor: c.border, borderStyle: 'dashed' }
+                      : { borderColor: med.color },
             { transform: [{ scale: pop }] },
           ]}
         >
-          {taken ? (
+          {partial ? (
+            <Ionicons name="pie-chart-outline" size={21} color={c.warn} />
+          ) : taken ? (
             <Ionicons name="checkmark" size={24} color="#fff" />
           ) : skipped ? (
             <Ionicons name="remove" size={22} color={c.muted} />
           ) : missed ? (
             <Ionicons name="close" size={22} color={c.bad} />
+          ) : future ? (
+            <Ionicons name="ellipsis-horizontal" size={18} color={c.faint} />
           ) : null}
         </Animated.View>
       </Pressable>
       <ActionSheet
         visible={sheet}
         title={med.name}
-        subtitle={`${formatTime(dose.time)} · ${describeDose(med)}`}
+        subtitle={`${showDate ? `${formatDateShort(dose.date)} · ` : ''}${formatTime(dose.time)} · ${describeDose(med)}`}
         header={med.photo ? <Image source={{ uri: med.photo }} style={s.photoBig} /> : null}
         actions={actions}
         onClose={() => setSheet(false)}
       />
+      {canPartial ? (
+        <PartialDoseModal
+          visible={partialOpen}
+          med={med}
+          currentAmount={partial ? log?.amount : null}
+          onSelect={(amt) => {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+            logDose(dose, 'taken', { amount: amt, at: log?.status === 'taken' ? new Date(log.at) : undefined });
+          }}
+          onClose={() => setPartialOpen(false)}
+        />
+      ) : null}
     </Pressable>
   );
 }

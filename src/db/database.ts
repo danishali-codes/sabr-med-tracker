@@ -63,6 +63,8 @@ const MIGRATIONS: string[] = [
      data TEXT NOT NULL
    );
    CREATE INDEX IF NOT EXISTS reading_date ON reading (date);`,
+  // Partial dose amount taken (null = full prescribed amount).
+  `ALTER TABLE dose_log ADD COLUMN amount REAL;`,
 ];
 
 export function getDb(): SQLiteDatabase {

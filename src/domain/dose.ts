@@ -1,6 +1,6 @@
 import { describeCheck } from './checks';
 import { describeMachine } from './machines';
-import type { Medication, MedForm } from './types';
+import type { DoseLog, Medication, MedForm } from './types';
 
 /** How one unit of each form is counted. */
 export const FORM_UNITS: Record<MedForm, { label: string; one: string; many: string }> = {
@@ -38,6 +38,32 @@ export function describeDose(med: Pick<Medication, 'strength' | 'amount' | 'form
   if (med.check && med.schedule) return describeCheck({ check: med.check, schedule: med.schedule });
   if (med.machine && med.schedule) return describeMachine({ machine: med.machine, schedule: med.schedule });
   return [med.strength?.trim() || null, units(med.form, med.amount)].filter(Boolean).join(' · ');
+}
+
+/** True when a logged dose recorded fewer units than prescribed. */
+export function isPartialLog(log: Pick<DoseLog, 'status' | 'amount'> | undefined | null, med: Pick<Medication, 'amount'>): boolean {
+  return log?.status === 'taken' && log.amount != null && log.amount > 0 && log.amount < med.amount - 1e-9;
+}
+
+/** Quick-pick partial amounts strictly smaller than the prescribed dose. */
+export function partialChoices(med: Pick<Medication, 'amount' | 'form'>): number[] {
+  const a = med.amount;
+  if (!Number.isFinite(a) || a <= 0) return [];
+  const raw: number[] = [];
+  if (a <= 1) {
+    if (med.form === 'pill' || med.form === 'liquid') raw.push(0.25, 0.5, 0.75);
+    else raw.push(Math.round((a / 2) * 100) / 100);
+  } else if (a <= 6) {
+    if (med.form === 'pill' && a <= 3) raw.push(0.5);
+    for (let i = 1; i < a; i++) raw.push(i);
+    if (med.form === 'pill' && a === 2) raw.push(1.5);
+  } else {
+    for (const f of [0.25, 0.5, 0.75]) {
+      const v = Math.round(a * f * 10) / 10;
+      if (v > 0 && v < a) raw.push(v);
+    }
+  }
+  return [...new Set(raw.filter((v) => v > 0 && v < a - 1e-9))].sort((x, y) => x - y);
 }
 
 /** Parses "1.5", "1,5", "½" or "1/2" into a number; null when it isn't a positive amount. */

@@ -228,3 +228,31 @@ export function refillText(name: string, left: string, showNames: boolean): { ti
     ? { title: `Running low on ${name}`, body: `${left}. Time to order a refill.` }
     : { title: 'Running low on a medicine', body: 'Open the app to see which one needs a refill.' };
 }
+
+/**
+ * Pulls the payload object out of an expo-notifications content object.
+ * Foreground listeners map `dataString` into `data`, but Android's TaskManager background task
+ * receives the raw native Bundle where local notifications only populate `dataString`.
+ */
+export function extractNotificationData(content: unknown): unknown {
+  if (!content || typeof content !== 'object') return null;
+  const c = content as { data?: unknown; dataString?: unknown };
+  if (typeof c.data === 'string') {
+    try {
+      return JSON.parse(c.data);
+    } catch {
+      return null;
+    }
+  }
+  if (c.data && typeof c.data === 'object' && Object.keys(c.data as Record<string, unknown>).length > 0) {
+    return c.data;
+  }
+  if (typeof c.dataString === 'string' && c.dataString.length > 0) {
+    try {
+      return JSON.parse(c.dataString);
+    } catch {
+      return null;
+    }
+  }
+  return c.data ?? null;
+}

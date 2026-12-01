@@ -1,7 +1,7 @@
 import { setTakenAt } from '../actions';
-import { formatTime, timeFromDate, type DateKey, type TimeOfDay } from '../domain/dates';
+import { atTime, formatTime, timeFromDate, toDateKey, type DateKey, type TimeOfDay } from '../domain/dates';
 import { takenAtFor } from '../domain/sets';
-import { pickTime } from './Pickers';
+import { pickDate, pickTime } from './Pickers';
 import { popup } from './Popup';
 
 type Dose = { slot: string; medId: string; date: DateKey; time: TimeOfDay };
@@ -22,6 +22,31 @@ export async function askTakenTime(doses: Dose[], initial?: Date | null): Promis
   }
   try {
     await setTakenAt(doses, at);
+  } catch {
+    popup('Not saved', 'Please try again.');
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Asks which day AND time a dose was actually taken — e.g. a weekly Sunday dose taken on Monday.
+ */
+export async function askTakenDateTime(dose: Dose, initial?: Date | null): Promise<boolean> {
+  const now = new Date();
+  const startDate = initial ? toDateKey(initial) : toDateKey(now);
+  const pickedDate = await pickDate(startDate, now);
+  if (!pickedDate) return false;
+  const startTime = initial ? timeFromDate(initial) : timeFromDate(now);
+  const pickedTime = await pickTime(startTime);
+  if (!pickedTime) return false;
+  const at = atTime(pickedDate, pickedTime);
+  if (at.getTime() > now.getTime() + 60_000) {
+    popup('That time is still to come', 'Pick a date and time before now.');
+    return false;
+  }
+  try {
+    await setTakenAt([dose], at);
   } catch {
     popup('Not saved', 'Please try again.');
     return false;

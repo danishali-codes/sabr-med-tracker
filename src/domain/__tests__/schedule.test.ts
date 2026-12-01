@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, diffDays, weekdayOf } from '../dates';
-import { describeSchedule, dosesOn, isDueOn, nextDueDate, punctuality } from '../schedule';
-import type { Medication, Schedule, SchedulePattern } from '../types';
+import { addDays, diffDays, formatDateShort, relativeDayLabel, weekdayOf } from '../dates';
+import { describeSchedule, dosesOn, indexLogs, isDueOn, isNonDaily, nextDueDate, overdueDoses, punctuality, slotKey } from '../schedule';
+import type { DoseLog, Medication, Schedule, SchedulePattern } from '../types';
 
 const sched = (pattern: SchedulePattern, extra: Partial<Schedule> = {}): Schedule => ({
   pattern,
@@ -19,6 +19,14 @@ describe('dates', () => {
     expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
     expect(diffDays('2026-11-02', '2026-11-16')).toBe(14);
     expect(weekdayOf('2026-11-02')).toBe(1);
+  });
+
+  it('formats short dates and relative day labels', () => {
+    expect(formatDateShort('2026-11-02')).toBe('Mon, 2 Nov');
+    expect(relativeDayLabel('2026-11-02', '2026-11-02')).toBe('Today');
+    expect(relativeDayLabel('2026-11-01', '2026-11-02')).toBe('Yesterday');
+    expect(relativeDayLabel('2026-11-03', '2026-11-02')).toBe('Tomorrow');
+    expect(relativeDayLabel('2026-11-05', '2026-11-02')).toBe('Thu, 5 Nov');
   });
 });
 
@@ -119,5 +127,54 @@ describe('archived meds', () => {
     expect(dosesOn([m], '2026-11-09')).toHaveLength(1);
     expect(dosesOn([m], '2026-11-10')).toHaveLength(0);
     expect(dosesOn([{ ...m, archivedAt: undefined }], '2026-11-09')).toHaveLength(0);
+  });
+});
+
+describe('overdueDoses (non-daily carry-over)', () => {
+  const mk = (id: string, pattern: SchedulePattern, startDate = '2026-11-01'): Medication => ({
+    id,
+    name: id,
+    strength: '1 mg',
+    amount: 1,
+    form: 'pill',
+    color: '#000',
+    schedule: { pattern, times: ['09:00'], startDate },
+    stock: null,
+    refillAt: null,
+    archived: false,
+    createdAt: `${startDate}T00:00:00Z`,
+  });
+
+  it('distinguishes daily from non-daily schedules', () => {
+    expect(isNonDaily(mk('d', { kind: 'daily' }))).toBe(false);
+    expect(isNonDaily(mk('p', { kind: 'asNeeded' }))).toBe(false);
+    expect(isNonDaily(mk('w7', { kind: 'weekdays', days: [0, 1, 2, 3, 4, 5, 6] }))).toBe(false);
+    expect(isNonDaily(mk('w1', { kind: 'weekdays', days: [0] }))).toBe(true);
+    expect(isNonDaily(mk('wk', { kind: 'interval', every: 1, unit: 'week' }))).toBe(true);
+    expect(isNonDaily(mk('mo', { kind: 'monthly', dayOfMonth: 1 }))).toBe(true);
+  });
+
+  it('surfaces a missed weekly Sunday dose on Monday until logged or next Sunday', () => {
+    // 2026-11-01 is a Sunday.
+    const weekly = mk('vitd', { kind: 'interval', every: 1, unit: 'week' }, '2026-11-01');
+    const daily = mk('daily', { kind: 'daily' }, '2026-11-01');
+
+    // Monday 2026-11-02: weekly Sunday dose carries over; daily dose does NOT.
+    const onMonday = overdueDoses([weekly, daily], new Map(), '2026-11-02');
+    expect(onMonday.map((d) => d.slot)).toEqual(['vitd|2026-11-01|09:00']);
+
+    // Once taken on Monday, it disappears from overdue.
+    const log: DoseLog = {
+      slot: slotKey('vitd', '2026-11-01', '09:00'),
+      medId: 'vitd',
+      date: '2026-11-01',
+      time: '09:00',
+      status: 'taken',
+      at: new Date(2026, 10, 2, 10, 15).toISOString(),
+    };
+    expect(overdueDoses([weekly], indexLogs([log]), '2026-11-02')).toEqual([]);
+
+    // Next Sunday 2026-11-08: due again today, so last Sunday does NOT carry over (no double-dosing).
+    expect(overdueDoses([weekly], new Map(), '2026-11-08')).toEqual([]);
   });
 });

@@ -125,6 +125,7 @@ interface LogRow {
   time: string;
   status: string;
   at: string;
+  amount?: number | null;
 }
 
 const toLog = (r: LogRow): DoseLog => ({
@@ -134,6 +135,7 @@ const toLog = (r: LogRow): DoseLog => ({
   time: r.time,
   status: r.status as DoseStatus,
   at: r.at,
+  ...(r.amount != null ? { amount: r.amount } : {}),
 });
 
 export function getLogs(from?: DateKey, to?: DateKey): DoseLog[] {
@@ -145,41 +147,59 @@ export function getLogs(from?: DateKey, to?: DateKey): DoseLog[] {
   return rows.map(toLog);
 }
 
+/** Logs whose actual taken timestamp falls on `date` (including overdue or early doses scheduled for another day). */
+export function getLogsTakenOn(date: DateKey): DoseLog[] {
+  const db = getDb();
+  const rows = db.getAllSync<LogRow>(
+    'SELECT * FROM dose_log WHERE date >= ? AND date <= ?',
+    addDays(date, -15),
+    addDays(date, 15),
+  );
+  return rows.map(toLog).filter((l) => l.status === 'taken' && toDateKey(new Date(l.at)) === date);
+}
+
 export function getLog(slot: string): DoseLog | null {
   const row = getDb().getFirstSync<LogRow>('SELECT * FROM dose_log WHERE slot = ?', slot);
   return row ? toLog(row) : null;
 }
 
 /**
- * Record (or clear, with status null) a dose. Each "taken" uses the med's `amount`
- * units (e.g. 3 tablets) from stock, and returns meds whose stock just reached
- * their refill level.
+ * Record (or clear, with status null) a dose. Each "taken" uses `amount` (or the med's
+ * prescribed `amount` when omitted) units from stock, and returns meds whose stock just
+ * reached their refill level.
  */
 export function setDose(
   dose: { slot: string; medId: string; date: DateKey; time: string },
   status: DoseStatus | null,
   at: Date = new Date(),
+  opts: { amount?: number | null } = {},
 ): Medication[] {
   const db = getDb();
   const lowStock: Medication[] = [];
   db.withTransactionSync(() => {
     const prev = db.getFirstSync<LogRow & { stock_used: number }>('SELECT * FROM dose_log WHERE slot = ?', dose.slot);
-    if (prev && prev.status === status) return; // already recorded (e.g. tapped in the notification and in the app)
     const med = getMed(dose.medId);
+    const nextAmount =
+      status === 'taken' && opts.amount != null && opts.amount > 0 && (!med || opts.amount < med.amount - 1e-9)
+        ? Math.round(opts.amount * 1000) / 1000
+        : null;
+    const prevAmount = prev?.amount ?? null;
+    if (prev && prev.status === status && prevAmount === nextAmount) return; // already recorded with same amount
     const tracked = med != null && med.stock != null;
     let stock = med?.stock ?? 0;
     // Put back exactly what an earlier "taken" removed.
     if (prev?.status === 'taken' && tracked) stock += prev.stock_used;
     let used = 0;
     if (status === 'taken' && tracked) {
-      used = Math.min(med!.amount, stock);
+      const takeAmt = nextAmount ?? med!.amount;
+      used = Math.min(takeAmt, stock);
       stock = Math.round((stock - used) * 1000) / 1000;
     }
     if (status === null) {
       db.runSync('DELETE FROM dose_log WHERE slot = ?', dose.slot);
     } else {
       db.runSync(
-        'INSERT OR REPLACE INTO dose_log (slot, med_id, date, time, status, at, stock_used) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT OR REPLACE INTO dose_log (slot, med_id, date, time, status, at, stock_used, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         dose.slot,
         dose.medId,
         dose.date,
@@ -187,6 +207,7 @@ export function setDose(
         status,
         at.toISOString(),
         used,
+        nextAmount,
       );
     }
     if (tracked && stock !== med!.stock) {

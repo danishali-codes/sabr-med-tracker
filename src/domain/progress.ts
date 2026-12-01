@@ -1,4 +1,4 @@
-import { addDays, diffDays, parseDateKey, daysInMonth, toDateKey, type DateKey } from './dates';
+import { addDays, diffDays, parseDateKey, daysInMonth, toDateKey, weekdayOf, type DateKey } from './dates';
 import { dosesOn, isMedDueOn, punctuality, slotKey } from './schedule';
 import { countsForStreak, type DoseLog, type Medication } from './types';
 
@@ -131,6 +131,12 @@ export interface Progress {
   /** Freezes spent so far. */
   freezesUsed: number;
   perfectDays: number;
+  /** Days with every dose taken and every one on time. */
+  goldDays: number;
+  /** Longest run of consecutive gold days. */
+  bestGoldStreak: number;
+  /** Complete Saturday or Sunday days. */
+  weekendPerfectDays: number;
   totalTaken: number;
   totalOnTime: number;
   /** Doses taken earlier than the on-time window. */
@@ -145,6 +151,10 @@ export function computeProgress(days: DaySummary[]): Progress {
     best = 0,
     freezes = 0,
     perfectDays = 0,
+    goldDays = 0,
+    goldStreak = 0,
+    bestGoldStreak = 0,
+    weekendPerfectDays = 0,
     totalTaken = 0,
     totalOnTime = 0,
     totalEarly = 0,
@@ -166,11 +176,20 @@ export function computeProgress(days: DaySummary[]): Progress {
       case 'none':
       case 'pending':
         break;
-      case 'complete':
+      case 'complete': {
         streak++;
         perfectDays++;
         perfect++;
         bestPerfect = Math.max(bestPerfect, perfect);
+        const wd = weekdayOf(s.date);
+        if (wd === 0 || wd === 6) weekendPerfectDays++;
+        if (isGoldDay(s)) {
+          goldDays++;
+          goldStreak++;
+          bestGoldStreak = Math.max(bestGoldStreak, goldStreak);
+        } else {
+          goldStreak = 0;
+        }
         if (streak % FREEZE_EVERY === 0) freezes = Math.min(MAX_FREEZES, freezes + 1);
         coins += COINS.milestones[streak] ?? 0;
         if (earnBack && ++earnBack.done >= EARN_BACK_DAYS) {
@@ -181,9 +200,11 @@ export function computeProgress(days: DaySummary[]): Progress {
         }
         best = Math.max(best, streak);
         break;
+      }
       case 'partial':
       case 'missed':
         perfect = 0;
+        goldStreak = 0;
         if (freezes > 0) {
           freezes--;
           freezesUsed++;
@@ -209,6 +230,9 @@ export function computeProgress(days: DaySummary[]): Progress {
     bestPerfectStreak: bestPerfect,
     freezesUsed,
     perfectDays,
+    goldDays,
+    bestGoldStreak,
+    weekendPerfectDays,
     totalTaken,
     totalOnTime,
     totalEarly,
@@ -269,19 +293,53 @@ export interface BadgeDef {
 export type BadgeStats = Progress;
 
 export const BADGES: BadgeDef[] = [
+  // Getting started
   { id: 'first_dose', name: 'First step', icon: 'footsteps-outline', description: 'Log your first dose', earned: (s) => s.totalTaken >= 1 },
   { id: 'perfect_day', name: 'Perfect day', icon: 'star-outline', description: 'Take every dose in a day', earned: (s) => s.perfectDays >= 1 },
+  { id: 'gold_day_1', name: 'Golden moment', icon: 'sunny-outline', description: 'Finish your first gold day, every dose on time', earned: (s) => s.goldDays >= 1 },
+  { id: 'streak_3', name: 'Three in a row', icon: 'flame-outline', description: 'Reach a 3-day streak', earned: (s) => s.bestStreak >= 3 },
+  // Streaks
   { id: 'streak_7', name: 'One week strong', icon: 'flame-outline', description: 'Reach a 7-day streak', earned: (s) => s.bestStreak >= 7 },
+  { id: 'streak_14', name: 'Fortnight', icon: 'bonfire-outline', description: 'Reach a 14-day streak', earned: (s) => s.bestStreak >= 14 },
+  { id: 'streak_21', name: 'Habit formed', icon: 'leaf-outline', description: 'Reach a 21-day streak', earned: (s) => s.bestStreak >= 21 },
   { id: 'streak_30', name: 'Monthly master', icon: 'medal-outline', description: 'Reach a 30-day streak', earned: (s) => s.bestStreak >= 30 },
+  { id: 'streak_60', name: 'Two months steady', icon: 'shield-checkmark-outline', description: 'Reach a 60-day streak', earned: (s) => s.bestStreak >= 60 },
   { id: 'streak_100', name: 'Centurion', icon: 'trending-up-outline', description: 'Reach a 100-day streak', earned: (s) => s.bestStreak >= 100 },
+  { id: 'streak_180', name: 'Half-year hero', icon: 'earth-outline', description: 'Reach a 180-day streak', earned: (s) => s.bestStreak >= 180 },
   { id: 'streak_365', name: 'Year of care', icon: 'trophy-outline', description: 'Reach a 365-day streak', earned: (s) => s.bestStreak >= 365 },
+  { id: 'streak_500', name: 'Unstoppable', icon: 'rocket-outline', description: 'Reach a 500-day streak', earned: (s) => s.bestStreak >= 500 },
+  { id: 'streak_730', name: 'Two-year legend', icon: 'planet-outline', description: 'Reach a 730-day streak', earned: (s) => s.bestStreak >= 730 },
+  // Total doses
+  { id: 'doses_10', name: 'Warming up', icon: 'checkmark-circle-outline', description: 'Take 10 doses', earned: (s) => s.totalTaken >= 10 },
+  { id: 'doses_25', name: 'Quarter century', icon: 'fitness-outline', description: 'Take 25 doses', earned: (s) => s.totalTaken >= 25 },
+  { id: 'doses_50', name: 'Fifty strong', icon: 'heart-outline', description: 'Take 50 doses', earned: (s) => s.totalTaken >= 50 },
   { id: 'doses_100', name: 'Hundred club', icon: 'medical-outline', description: 'Take 100 doses', earned: (s) => s.totalTaken >= 100 },
+  { id: 'doses_250', name: 'Quarter thousand', icon: 'pulse-outline', description: 'Take 250 doses', earned: (s) => s.totalTaken >= 250 },
   { id: 'doses_500', name: 'Dedicated', icon: 'diamond-outline', description: 'Take 500 doses', earned: (s) => s.totalTaken >= 500 },
+  { id: 'doses_1000', name: 'Grand care', icon: 'prism-outline', description: 'Take 1,000 doses', earned: (s) => s.totalTaken >= 1000 },
+  { id: 'doses_2500', name: 'Steady forever', icon: 'infinite-outline', description: 'Take 2,500 doses', earned: (s) => s.totalTaken >= 2500 },
+  // Punctuality & gold days
+  { id: 'on_time_10', name: 'Right on cue', icon: 'time-outline', description: 'Take 10 doses on time', earned: (s) => s.totalOnTime >= 10 },
   { id: 'on_time_50', name: 'Like clockwork', icon: 'alarm-outline', description: 'Take 50 doses on time', earned: (s) => s.totalOnTime >= 50 },
-  { id: 'earn_back', name: 'Back on track', icon: 'refresh-outline', description: 'Win back a broken streak', earned: (s) => s.earnedBack >= 1 },
+  { id: 'on_time_200', name: 'Swiss watch', icon: 'stopwatch-outline', description: 'Take 200 doses on time', earned: (s) => s.totalOnTime >= 200 },
+  { id: 'on_time_500', name: 'Timeless', icon: 'hourglass-outline', description: 'Take 500 doses on time', earned: (s) => s.totalOnTime >= 500 },
+  { id: 'gold_days_7', name: 'Golden week', icon: 'star-half-outline', description: 'Earn 7 gold days', earned: (s) => s.goldDays >= 7 },
+  { id: 'gold_days_30', name: 'Pure gold', icon: 'star', description: 'Earn 30 gold days', earned: (s) => s.goldDays >= 30 },
+  { id: 'gold_streak_7', name: 'Seven golden', icon: 'flash-outline', description: '7 gold days in a row', earned: (s) => s.bestGoldStreak >= 7 },
+  // Perfect days, streaks & months
+  { id: 'perfect_days_10', name: 'Ten of ten', icon: 'checkmark-done-outline', description: 'Complete 10 perfect days', earned: (s) => s.perfectDays >= 10 },
+  { id: 'perfect_days_50', name: 'Steady hands', icon: 'hand-left-outline', description: 'Complete 50 perfect days', earned: (s) => s.perfectDays >= 50 },
+  { id: 'perfect_days_100', name: 'Century of care', icon: 'layers-outline', description: 'Complete 100 perfect days', earned: (s) => s.perfectDays >= 100 },
   { id: 'perfect_14', name: 'Spotless', icon: 'sparkles-outline', description: 'Reach a 14-day perfect streak', earned: (s) => s.bestPerfectStreak >= 14 },
   { id: 'perfect_60', name: 'Unbroken', icon: 'ribbon-outline', description: 'Reach a 60-day perfect streak', earned: (s) => s.bestPerfectStreak >= 60 },
   { id: 'perfect_month', name: 'Flawless month', icon: 'calendar-outline', description: 'Finish a calendar month with every dose taken', earned: (s) => s.perfectMonths >= 1 },
+  { id: 'perfect_months_3', name: 'Season of sabr', icon: 'calendar-number-outline', description: 'Finish 3 flawless calendar months', earned: (s) => s.perfectMonths >= 3 },
+  // Resilience & consistency
+  { id: 'earn_back', name: 'Back on track', icon: 'refresh-outline', description: 'Win back a broken streak', earned: (s) => s.earnedBack >= 1 },
+  { id: 'earn_back_3', name: 'Resilient', icon: 'shield-outline', description: 'Win back a broken streak 3 times', earned: (s) => s.earnedBack >= 3 },
+  { id: 'freeze_saved', name: 'Saved by frost', icon: 'snow-outline', description: 'Have a streak freeze protect a missed day', earned: (s) => s.freezesUsed >= 1 },
+  { id: 'weekend_warrior', name: 'Weekend warrior', icon: 'partly-sunny-outline', description: 'Complete 10 weekend days', earned: (s) => s.weekendPerfectDays >= 10 },
+  // Surprises (hidden until earned)
   {
     id: 'early_bird',
     name: 'Early bird',
@@ -290,7 +348,28 @@ export const BADGES: BadgeDef[] = [
     earned: (s) => s.totalEarly >= 1,
     hidden: true,
   },
+  {
+    id: 'early_bird_25',
+    name: 'Ahead of the curve',
+    icon: 'paper-plane-outline',
+    description: 'Took 25 doses ahead of time',
+    earned: (s) => s.totalEarly >= 25,
+    hidden: true,
+  },
+  {
+    id: 'comeback_kid',
+    name: 'Never give up',
+    icon: 'rose-outline',
+    description: 'Reached a 7-day streak after using a freeze or win-back',
+    earned: (s) => s.bestStreak >= 7 && (s.freezesUsed >= 1 || s.earnedBack >= 1),
+    hidden: true,
+  },
 ];
+
+/** Puts earned badges first while preserving each group's order. */
+export function sortBadges<T extends { has: boolean }>(badges: T[]): T[] {
+  return [...badges.filter((b) => b.has), ...badges.filter((b) => !b.has)];
+}
 
 /** Share of scheduled doses answered (taken or skipped) across these days, or null when none were due. */
 export function adherence(days: DaySummary[]): number | null {

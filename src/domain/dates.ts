@@ -94,6 +94,19 @@ export function formatDateLong(key: DateKey): string {
   return `${WEEKDAY_SHORT[weekdayOf(key)]}, ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+export function formatDateShort(key: DateKey): string {
+  const { m, d } = parseDateKey(key);
+  return `${WEEKDAY_SHORT[weekdayOf(key)]}, ${d} ${MONTHS[m - 1].slice(0, 3)}`;
+}
+
+export function relativeDayLabel(date: DateKey, today: DateKey): string {
+  const delta = diffDays(today, date);
+  if (delta === 0) return 'Today';
+  if (delta === -1) return 'Yesterday';
+  if (delta === 1) return 'Tomorrow';
+  return formatDateShort(date);
+}
+
 export function ordinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;

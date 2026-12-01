@@ -5,7 +5,7 @@ import { DoseRow } from '../../components/DoseRow';
 import { NoteCard } from '../../components/NoteCard';
 import { Screen } from '../../components/Screen';
 import { Button, Card, FadeIn, PressableScale, SectionTitle, Text } from '../../components/ui';
-import { daysInMonth, diffDays, formatDateLong, formatTime, monthName, parseDateKey, weekdayOf, type DateKey } from '../../domain/dates';
+import { daysInMonth, diffDays, formatDateLong, monthName, parseDateKey, weekdayOf, type DateKey } from '../../domain/dates';
 import { isGoldDay, type DaySummary } from '../../domain/progress';
 import { logDose } from '../../actions';
 import { dosesOn, indexLogs } from '../../domain/schedule';
@@ -134,19 +134,7 @@ export default function CalendarScreen() {
         {dayDoses.map((d) => {
           const med = medById.get(d.medId);
           if (!med) return null;
-          if (isFuture) {
-            const skipped = dayLogs.get(d.slot)?.status === 'skipped';
-            return (
-              <View key={d.slot} style={st.futureRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[st.futureText, skipped && { color: c.muted, textDecorationLine: 'line-through' }]}>{med.name}</Text>
-                  <Text style={st.futureTime}>{skipped ? 'Skipped, no reminder' : formatTime(d.time)}</Text>
-                </View>
-                <Button title={skipped ? 'Undo' : 'Skip'} small kind="secondary" onPress={() => logDose(d, skipped ? null : 'skipped')} />
-              </View>
-            );
-          }
-          return <DoseRow key={d.slot} dose={d} med={med} log={dayLogs.get(d.slot)} windowMinutes={settings.onTimeWindowMinutes} showTime />;
+          return <DoseRow key={d.slot} dose={d} med={med} log={dayLogs.get(d.slot)} windowMinutes={settings.onTimeWindowMinutes} showTime future={isFuture} />;
         })}
       </Card>
       {isFuture && dayDoses.length > 0 ? (
@@ -253,9 +241,6 @@ const useStyles = makeStyles((c) => ({
   statValue: { fontSize: 30, fontWeight: '900', color: c.primary },
   statLabel: { fontSize: 13, color: c.muted, textAlign: 'center', fontWeight: '600' },
   empty: { color: c.muted, paddingVertical: 12 },
-  futureRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, gap: 10 },
   star: { position: 'absolute', top: -3, right: -3, width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  futureText: { fontSize: 16, fontWeight: '700', color: c.text },
-  futureTime: { fontSize: 15, color: c.muted, fontWeight: '600' },
   hint: { fontSize: 13, color: c.muted, textAlign: 'center', marginHorizontal: 16 },
 }));
