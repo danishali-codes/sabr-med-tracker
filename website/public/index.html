@@ -6,8 +6,8 @@
   <title>Sabr Health Tracker</title>
   <meta name="description" content="A free, open-source Android app that reminds you to take your medicines, asks if you took them, and remembers the answer. No account, no ads, no tracking.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#17131A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3F8F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101D18" media="(prefers-color-scheme: dark)">
   <meta name="referrer" content="no-referrer">
   <link rel="canonical" href="https://sabr.danishali.dev/">
   <meta property="og:title" content="Sabr Health Tracker">
@@ -62,7 +62,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
             Download for Android
           </a>
-          <a class="btn" href="https://github.com/danishali-codes/sabr-health-tracker">
+          <a class="btn" href="https://github.com/danishali-codes/sabr-med-tracker">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 4-1.4 6.8-5.2 6.8-9.7C22 6.6 17.5 2 12 2z"/></svg>
             Source on GitHub
           </a>
@@ -70,7 +70,7 @@
         <p class="fine" data-release>Latest version, free, no account needed.</p>
       </div>
       <figure class="phone hero-phone">
-        <img data-shot="today" src="/shots/today.png" width="1080" height="2400" alt="Sabr's Today screen, listing the doses due and the ones already taken">
+        <a class="shot-link" href="/shots/0.22.0/home.webp" data-caption="Home" aria-label="Enlarge Home screenshot"><img data-shot="home" src="/shots/0.22.0/home.webp" width="720" height="1600" alt="Sabr Home with separate rings for doses taken and taken on time, plus today’s health checks"></a>
       </figure>
     </section>
 
@@ -83,9 +83,10 @@
 
     <section id="features" class="features wrap">
       <h2>What it does</h2>
+      <p class="gallery-note">Screens from Sabr v0.22.0 on Android in dark mode, with sample data. Select a screenshot to enlarge it.</p>
 
       <article class="feature">
-        <figure class="phone"><img data-shot="medication" src="/shots/medication.png" width="1080" height="2400" loading="lazy" alt="Editing a medicine's schedule"></figure>
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/medicine-edit.webp" data-caption="Edit medicine" aria-label="Enlarge Edit medicine screenshot"><img data-shot="medicine-edit" src="/shots/0.22.0/medicine-edit.webp" width="720" height="1600" loading="lazy" alt="Edit medicine screen with dose, strength and amount"></a></figure>
         <div>
           <h3>Schedules that fit real life</h3>
           <p>Every day, chosen weekdays, every few days or weeks, on and off cycles like 21 on and 7 off, monthly, or only when needed. A medicine can be due several times a day, with start and end dates, and you can pause one when your doctor says to stop for a week.</p>
@@ -109,31 +110,31 @@
       </article>
 
       <article class="feature">
-        <figure class="phone"><img data-shot="times" src="/shots/times.png" width="1080" height="2400" loading="lazy" alt="Setting different reminder times for different days"></figure>
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/schedule-adjustments.webp" data-caption="Schedule adjustments" aria-label="Enlarge Schedule adjustments screenshot"><img data-shot="schedule-adjustments" src="/shots/0.22.0/schedule-adjustments.webp" width="720" height="1600" loading="lazy" alt="Ramadan, travel and temporary schedule changes in Sabr"></a></figure>
         <div>
-          <h3>Times that follow your week</h3>
+          <h3>Adjustments for Ramadan, travel, and busy weeks</h3>
           <p>Different times on office days and at the weekend, a busy week moved later, home time kept while you travel. Ramadan mode moves doses to suhoor and iftar, using times you set or your city's prayer times, worked out on the phone.</p>
         </div>
       </article>
 
       <article class="feature flip">
-        <figure class="phone"><img data-shot="history" src="/shots/history.png" width="1080" height="2400" loading="lazy" alt="History calendar with each day coloured by how it went"></figure>
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/history.webp" data-caption="History" aria-label="Enlarge History screenshot"><img data-shot="history" src="/shots/0.22.0/history.webp" width="720" height="1600" loading="lazy" alt="History calendar with daily dose status and a list of what was logged"></a></figure>
         <div>
           <h3>A clear answer to "did I take it?"</h3>
-          <p>Today lists what's due and what's done. The History calendar colours every day, and you can tap any day to see or fix what was logged. Skip a future dose on purpose, for a blood test or a doctor's instruction, and it won't count against you.</p>
+          <p>Home lists what's due and what's done. The History calendar colours every day, and you can tap any day to see or fix what was logged. Skip a future dose on purpose, for a blood test or a doctor's instruction, and it won't count against you.</p>
         </div>
       </article>
 
       <article class="feature">
-        <figure class="phone"><img data-shot="progress" src="/shots/progress.png" width="1080" height="2400" loading="lazy" alt="Progress screen with streak, rings and consistency score"></figure>
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/insights.webp" data-caption="Insights" aria-label="Enlarge Insights screenshot"><img data-shot="insights" src="/shots/0.22.0/insights.webp" width="720" height="1600" loading="lazy" alt="Insights showing the current streak, consistency, and doses taken on time"></a></figure>
         <div>
           <h3>Streaks that are fair</h3>
-          <p>A dose taken late still counts. Only a dose never taken that day breaks the streak, freezes cover the odd bad day, and if you lose one anyway, three good days bring it back. A consistency score, gold days, milestones and badges show how it's going, without nagging.</p>
+          <p>A dose taken late still counts. Only a dose never taken that day breaks the streak, freezes cover the odd bad day, and if you lose one anyway, three good days bring it back. The Insights tab puts your streak, consistency score and on-time doses in one place.</p>
         </div>
       </article>
 
       <article class="feature flip">
-        <figure class="phone"><img data-shot="meds" src="/shots/meds.png" width="1080" height="2400" loading="lazy" alt="Medicine list with doses and stock left"></figure>
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/medicine.webp" data-caption="Medicine" aria-label="Enlarge Medicine screenshot"><img data-shot="medicine" src="/shots/0.22.0/medicine.webp" width="720" height="1600" loading="lazy" alt="Medicine tab showing active medicines, schedules and stock indicators"></a></figure>
         <div>
           <h3>Doses that match the box</h3>
           <p>Strength and amount are kept apart, so 500 mg, 3 tablets reads the way the pharmacist wrote it. Half tablets and ml work too. Stock is counted as you take it, and you get a refill alert with roughly how many days are left.</p>
@@ -141,15 +142,23 @@
       </article>
 
       <article class="feature">
-        <figure class="phone"><img data-shot="review" src="/shots/review.png" width="1080" height="2400" loading="lazy" alt="Month in review with doses taken, full days and gold days"></figure>
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/health.webp" data-caption="Health" aria-label="Enlarge Health screenshot"><img data-shot="health" src="/shots/0.22.0/health.webp" width="720" height="1600" loading="lazy" alt="Health tab with medicine, steps, sleep, readings and mood cards"></a></figure>
+        <div>
+          <h3>Health at a glance</h3>
+          <p>The Health tab brings medicine consistency and the readings you choose to track, such as blood pressure, sleep or mood, into one place.</p>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/month-review.webp" data-caption="Month in review" aria-label="Enlarge Month in review screenshot"><img data-shot="month-review" src="/shots/0.22.0/month-review.webp" width="720" height="1600" loading="lazy" alt="Month in review with doses taken, on-time rate and full days"></a></figure>
         <div>
           <h3>A look back at how it's going</h3>
           <p>A page for each month and year: doses taken, days on time, the longest run, the hardest time of day. Patterns lines up your mood and symptom notes with missed doses. All of it is worked out on the phone.</p>
         </div>
       </article>
 
-      <article class="feature flip">
-        <figure class="phone"><img data-shot="report" src="/shots/report.png" width="1080" height="2400" loading="lazy" alt="Doctor report for a chosen period"></figure>
+      <article class="feature">
+        <figure class="phone"><a class="shot-link" href="/shots/0.22.0/doctor-report.webp" data-caption="Doctor report" aria-label="Enlarge Doctor report screenshot"><img data-shot="doctor-report" src="/shots/0.22.0/doctor-report.webp" width="720" height="1600" loading="lazy" alt="Doctor report with a selectable date range and dose totals"></a></figure>
         <div>
           <h3>A report for your doctor</h3>
           <p>A PDF for any period with what was taken, late or missed, day by day, with your mood and symptom notes alongside. Print it or send it before an appointment.</p>
@@ -179,7 +188,7 @@
           <h2>Your medicines are your business</h2>
           <p>Sabr has no account, no ads, no analytics and no crash reports. Your medicines, times and history live in a database on your phone, and nowhere else.</p>
           <p>Anything that could share or show what you take is off until you turn it on yourself.</p>
-          <p><a href="https://github.com/danishali-codes/sabr-health-tracker/blob/main/PRIVACY.md">Read exactly what is sent, and to whom</a></p>
+          <p><a href="https://github.com/danishali-codes/sabr-med-tracker/blob/main/PRIVACY.md">Read exactly what is sent, and to whom</a></p>
         </div>
         <ul class="checks">
           <li><b>Nothing leaves the phone out of the box.</b> Online medicine search is off by default, and when on it sends only a medicine name.</li>
@@ -197,9 +206,9 @@
       <h2>Free and open source</h2>
       <p>Sabr is released under the GPL-3.0 licence. Every line of it is on GitHub, so anyone can read how it works, build it themselves, check that it does what this page says, or make it better. It will stay free.</p>
       <p class="links">
-        <a href="https://github.com/danishali-codes/sabr-health-tracker">Browse the code</a>
-        <a href="https://github.com/danishali-codes/sabr-health-tracker/releases">Every version and its notes</a>
-        <a href="https://github.com/danishali-codes/sabr-health-tracker/blob/main/LICENSE">GPL-3.0 licence</a>
+        <a href="https://github.com/danishali-codes/sabr-med-tracker">Browse the code</a>
+        <a href="https://github.com/danishali-codes/sabr-med-tracker/releases">Every version and its notes</a>
+        <a href="https://github.com/danishali-codes/sabr-med-tracker/blob/main/LICENSE">GPL-3.0 licence</a>
       </p>
       </div>
     </section>
@@ -231,12 +240,23 @@
         <p>Found a bug, missing a schedule your doctor gave you, or have an idea? Open an issue on GitHub so everyone with the same question can see the answer, or email me.</p>
         <p class="links">
           <a href="mailto:danishalidev@gmail.com?subject=Sabr">danishalidev@gmail.com</a>
-          <a href="https://github.com/danishali-codes/sabr-health-tracker/issues/new">Report a problem on GitHub</a>
+          <a href="https://github.com/danishali-codes/sabr-med-tracker/issues/new">Report a problem on GitHub</a>
           <a href="https://danishali.dev">More from Danish</a>
         </p>
       </div>
     </section>
   </main>
+
+  <dialog class="shot-dialog" aria-labelledby="shot-title">
+    <form method="dialog">
+      <h2 id="shot-title">Sabr screenshot</h2>
+      <button type="submit" aria-label="Close screenshot">Close</button>
+    </form>
+    <figure>
+      <img src="/shots/0.22.0/home.webp" alt="" width="720" height="1600">
+      <figcaption>Sabr v0.22.0 on Android · sample data</figcaption>
+    </figure>
+  </dialog>
 
   <footer class="foot">
     <div class="wrap">
