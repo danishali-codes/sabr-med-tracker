@@ -1,0 +1,49 @@
+--------- beginning of crash
+E/AndroidRuntime(  828): FATAL EXCEPTION: main
+E/AndroidRuntime(  828): Process: com.android.systemui, PID: 828
+E/AndroidRuntime(  828): java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@21ac2de
+E/AndroidRuntime(  828): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+E/AndroidRuntime(  828): 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+E/AndroidRuntime(  828): 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+E/AndroidRuntime(  828): 	at android.os.Handler.handleCallback(Handler.java:958)
+E/AndroidRuntime(  828): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime(  828): 	at android.os.Looper.loopOnce(Looper.java:205)
+E/AndroidRuntime(  828): 	at android.os.Looper.loop(Looper.java:294)
+E/AndroidRuntime(  828): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+E/AndroidRuntime(  828): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime(  828): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+E/AndroidRuntime(  828): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+E/AndroidRuntime(  828): Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+E/AndroidRuntime(  828): 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+E/AndroidRuntime(  828): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+E/AndroidRuntime(  828): 	... 10 more
+--------- beginning of main
+I/ReactNativeJS( 5335): Running "main"
+I/ReactNativeJS( 5335): Running "main"
+I/ReactNativeJS( 5335): Running "main"
+I/ReactNativeJS( 5335): Running "main"
+I/ReactNativeJS(23323): Running "main"
+I/ReactNativeJS(23323): Running "main"
+E/AndroidRuntime( 1723): FATAL EXCEPTION: TimerThread0
+E/AndroidRuntime( 1723): Process: com.google.android.googlequicksearchbox:search, PID: 1723
+E/AndroidRuntime( 1723): com.google.android.apps.gsa.shared.r.e: Task [ar[SearchServiceCore [disposeEventBus]]] on thread (EventBus0 - RUNNABLE) running for 431.267000 seconds
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.search.core.service.g.a.i.c(PG:3)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.search.core.service.ar.run(PG:20)
+E/AndroidRuntime( 1723): 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.logger.f.a.a.l.p(PG:2)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.logger.f.a.a.g.run(Unknown Source:4)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.ae.run(PG:2)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.an.c(PG:1)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.ak.run(Unknown Source:2)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+E/AndroidRuntime( 1723): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+E/AndroidRuntime( 1723): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+E/AndroidRuntime( 1723): 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+E/AndroidRuntime( 1723): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+E/AndroidRuntime( 1723): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+E/AndroidRuntime( 1723): 	at java.lang.Thread.run(Thread.java:1012)
+E/AndroidRuntime( 1723): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+I/ReactNativeJS(23323): Running "main"
+I/ReactNativeJS(23323): Running "main"
