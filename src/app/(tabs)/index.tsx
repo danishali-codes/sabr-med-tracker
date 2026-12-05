@@ -216,7 +216,7 @@ export default function TodayScreen() {
 
         <FadeIn>
           <View style={[s.hero, { backgroundColor: c.hero }]}>
-            <View style={s.heroTop}>
+            <View style={[s.heroTop, fontScale > 1.4 && { flexDirection: 'column', alignItems: 'stretch' }]}>
               <Rings
                 size={ringSize}
                 stroke={Math.round(ringSize * 0.095)}
@@ -557,8 +557,8 @@ const useStyles = makeStyles((c) => ({
   headerWrap: { marginBottom: 16 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dayArrow: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderRadius: 19,
     backgroundColor: c.card,
     alignItems: 'center',
@@ -586,15 +586,12 @@ const useStyles = makeStyles((c) => ({
     marginTop: 8,
   },
   backTodayText: { fontSize: 12, fontWeight: '800', color: c.primary },
-  hero: { borderRadius: 32, padding: 20, marginBottom: 14, shadowColor: c.hero, shadowOpacity: 0.35, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
+  hero: { borderRadius: 16, padding: 16, marginBottom: 16 },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   ringBig: { fontSize: 30, fontWeight: '900', color: '#fff' },
   ringOf: { fontSize: 18, fontWeight: '700', color: 'rgba(255,255,255,0.75)' },
   legendLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.8)' },
   legendValue: { fontSize: 17, fontWeight: '900', color: '#fff' },
-  heroPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
-  pillText: { color: '#fff', fontWeight: '800', fontSize: 14 },
   week: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 8 },
   weekDay: { alignItems: 'center', gap: 5, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 16 },
   weekLetter: { fontSize: 12, fontWeight: '800', color: c.muted },
