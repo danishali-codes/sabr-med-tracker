@@ -9,10 +9,10 @@ import { DoneList } from '../../components/DoneList';
 import { DoseRow } from '../../components/DoseRow';
 import { HealthToday } from '../../components/HealthToday';
 import { Screen } from '../../components/Screen';
-import { Button, Card, FadeIn, PressableScale, Ring, Rings, SectionTitle, Text } from '../../components/ui';
+import { Button, Card, FadeIn, PressableScale, Rings, SectionTitle, Text } from '../../components/ui';
 import { addDays, diffDays, formatDateLong, formatTime, parseDateKey, relativeDayLabel, timeFromDate, weekdayOf, type DateKey } from '../../domain/dates';
 import { describeDose } from '../../domain/dose';
-import { isAnswered, isGoldDay } from '../../domain/progress';
+import { isAnswered } from '../../domain/progress';
 import { routineAt } from '../../domain/routines';
 import { describeDays, setsOn } from '../../domain/sets';
 import { askTakenTime } from '../../components/takenTime';
@@ -39,7 +39,7 @@ export default function TodayScreen() {
   const settings = useSettings();
   const people = useFollowing();
   const version = useDbVersion();
-  const { today, progress, byDate, summaries } = useProgress();
+  const { today, progress, summaries } = useProgress();
   const summariesCount = summaries.length;
   const [viewDate, setViewDate] = useState<DateKey>(today);
   const [perm, setPerm] = useState<PermissionState | null>(null);
@@ -239,13 +239,13 @@ export default function TodayScreen() {
                 />
                 <Legend color={c.rings[1]} label="On time" value={taken.length ? `${onTime} of ${taken.length}` : '–'} />
                 {suppDoses.length > 0 ? (
-                  <Legend color={c.rings[0]} label="Supplements" value={isFuture ? `${suppDoses.length} due` : `${suppDone} of ${suppDoses.length}`} ring={{ value: suppDone, total: suppDoses.length }} />
+                  <Legend color={c.rings[0]} label="Supplements" value={isFuture ? `${suppDoses.length} due` : `${suppDone} of ${suppDoses.length}`} />
                 ) : null}
                 {machineDoses.length > 0 ? (
-                  <Legend color={c.rings[0]} label="Machines" value={isFuture ? `${machineDoses.length} due` : `${machineDone} of ${machineDoses.length}`} ring={{ value: machineDone, total: machineDoses.length }} />
+                  <Legend color={c.rings[0]} label="Machines" value={isFuture ? `${machineDoses.length} due` : `${machineDone} of ${machineDoses.length}`} />
                 ) : null}
                 {checkDoses.length > 0 ? (
-                  <Legend color={c.rings[0]} label="Checks" value={isFuture ? `${checkDoses.length} due` : `${checkDone} of ${checkDoses.length}`} ring={{ value: checkDone, total: checkDoses.length }} />
+                  <Legend color={c.rings[0]} label="Checks" value={isFuture ? `${checkDoses.length} due` : `${checkDone} of ${checkDoses.length}`} />
                 ) : null}
               </View>
             </View>
@@ -423,33 +423,19 @@ export default function TodayScreen() {
         <FadeIn delay={80}>
           <Card style={s.week}>
             {week.map((d) => {
-              const sum = byDate.get(d);
-              const future = diffDays(today, d) > 0;
               const isRealToday = d === today;
               const isSelected = d === viewDate;
-              const done = sum ? sum.taken + sum.skipped : 0;
               return (
                 <PressableScale
                   key={d}
                   haptic
                   onPress={() => setViewDate(d)}
                   style={[s.weekDay, isSelected && { backgroundColor: c.primarySoft }]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   accessibilityLabel={formatDateLong(d)}
                 >
                   <Text style={[s.weekLetter, (isRealToday || isSelected) && { color: c.primary }]}>{'MTWTFSS'[(weekdayOf(d) + 6) % 7]}</Text>
-                  <Ring
-                    value={future ? 0 : done}
-                    total={future ? 0 : (sum?.scheduled ?? 0)}
-                    size={34}
-                    stroke={5}
-                    color={isGoldDay(sum) ? c.warn : sum?.status === 'complete' ? c.good : sum?.status === 'missed' ? c.bad : c.primary}
-                  >
-                    {isGoldDay(sum) ? (
-                      <Ionicons name="star" size={13} color={c.warn} />
-                    ) : sum?.status === 'complete' ? (
-                      <Ionicons name="checkmark" size={14} color={c.good} />
-                    ) : null}
-                  </Ring>
                   <Text style={[s.weekNum, (isRealToday || isSelected) && { color: c.primary, fontWeight: '900' }]}>{parseDateKey(d).d}</Text>
                 </PressableScale>
               );
@@ -471,7 +457,7 @@ export default function TodayScreen() {
                 <Text style={[s.bannerTitle, { color: goldDay ? c.warn : c.good }]}>
                   {goldDay ? 'A gold day' : isToday ? 'All done for today' : 'All done'}
                 </Text>
-                <Text style={s.bannerText}>{goldDay ? 'Every dose taken, and every one on time.' : 'Every dose is logged.'}</Text>
+                <Text style={s.bannerText}>{goldDay ? 'Every dose logged. All doses taken were on time.' : 'Every dose is logged.'}</Text>
               </View>
             </Card>
           </FadeIn>
@@ -536,15 +522,11 @@ export default function TodayScreen() {
   );
 }
 
-function Legend({ color, label, value, ring }: { color: string; label: string; value: string; ring?: { value: number; total: number } }) {
+function Legend({ color, label, value }: { color: string; label: string; value: string }) {
   const s = useStyles();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      {ring ? (
-        <Ring value={ring.value} total={ring.total} size={18} stroke={4} color="#fff" track="rgba(255,255,255,0.25)" />
-      ) : (
-        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-      )}
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
       <View>
         <Text style={s.legendLabel}>{label}</Text>
         <Text style={s.legendValue}>{value}</Text>
