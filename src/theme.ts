@@ -116,7 +116,7 @@ export function makeStyles<T extends Styles>(fn: (c: Palette) => T & Styles): ()
   };
 }
 
-export const radius = { card: 28, button: 18, input: 16, chip: 999, tile: 22 };
+export const radius = { card: 16, button: 12, input: 12, chip: 12, tile: 16, sheet: 24 };
 
 export const FONT = {
   regular: 'Nunito_400Regular',

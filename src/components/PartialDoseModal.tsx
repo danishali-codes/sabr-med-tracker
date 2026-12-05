@@ -116,7 +116,7 @@ export function PartialDoseModal({
 
 const useStyles = makeStyles((c) => ({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: c.card, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, padding: 20 },
+  sheet: { backgroundColor: c.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20 },
   title: { fontSize: 19, fontWeight: '900', color: c.text },
   sub: { fontSize: 14, fontWeight: '600', color: c.muted, marginTop: 3, marginBottom: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },

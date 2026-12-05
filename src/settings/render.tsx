@@ -131,9 +131,9 @@ export function ModeSwitch({ advanced, onChange }: { advanced: boolean; onChange
 const useStyles = makeStyles((c) => ({
   divider: { height: 1, backgroundColor: c.border, marginVertical: 4 },
   moreRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8, paddingVertical: 6, marginBottom: 8 },
-  segment: { flexDirection: 'row', backgroundColor: c.sunken, borderRadius: 999, padding: 4 },
-  segmentItem: { flex: 1, paddingVertical: 10, borderRadius: 999, alignItems: 'center' },
-  segmentOn: { backgroundColor: c.card, shadowColor: c.shadow, shadowOpacity: c.dark ? 0 : 0.1, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: c.dark ? 0 : 1 },
+  segment: { flexDirection: 'row', backgroundColor: c.sunken, borderRadius: 12, padding: 4 },
+  segmentItem: { minHeight: 48, justifyContent: 'center', flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center' },
+  segmentOn: { backgroundColor: c.card },
   segmentText: { fontSize: 15, fontWeight: '700', color: c.muted },
   segmentTextOn: { color: c.text, fontWeight: '800' },
 }));

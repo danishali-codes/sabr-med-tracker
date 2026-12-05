@@ -285,5 +285,5 @@ const useStyles = makeStyles((c) => ({
   nameDone: { color: c.muted },
   sub: { fontSize: 14, color: c.muted, marginTop: 1, fontWeight: '600' },
   status: { fontSize: 13, fontWeight: '700', marginTop: 3 },
-  check: { width: 42, height: 42, borderRadius: 21, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 48, height: 48, borderRadius: 24, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
 }));

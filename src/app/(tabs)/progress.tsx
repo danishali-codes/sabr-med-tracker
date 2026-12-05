@@ -22,6 +22,8 @@ export default function ProgressScreen() {
   // Hidden badges stay a surprise: not listed or counted until they're earned. Earned badges sit at the top.
   const badges = sortBadges(allBadges.filter((b) => !b.hidden || b.has));
   const last30 = summaries.slice(-31, -1);
+  const monday = addDays(today, -((weekdayOf(today) + 6) % 7));
+  const weekPct = adherence(summaries.filter(day => day.date >= monday && day.date <= today));
   const pct30 = adherence(last30);
   const onTimePct = progress.totalTaken ? Math.round((progress.totalOnTime / progress.totalTaken) * 100) : null;
   const toNextFreeze = progress.freezes >= MAX_FREEZES ? null : FREEZE_EVERY - (progress.currentStreak % FREEZE_EVERY);
@@ -36,7 +38,7 @@ export default function ProgressScreen() {
   const thisYear = Number(today.slice(0, 4));
 
   return (
-    <Screen title="Progress" subtitle="Keep it going">
+    <Screen title="Insights" subtitle="Medication trends">
       <FadeIn>
         <View style={[s.streak, { backgroundColor: c.flame }]}>
           <Flame />
@@ -145,7 +147,8 @@ export default function ProgressScreen() {
       </FadeIn>
 
       <FadeIn delay={120}>
-        <SectionTitle>History</SectionTitle>
+        <SectionTitle>Adherence history</SectionTitle>
+        <Text style={s.hint}>This week: {weekPct == null ? 'No scheduled doses' : `${Math.round(weekPct * 100)}%`}</Text>
         <View style={s.segment}>
           {(
             [

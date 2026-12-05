@@ -62,7 +62,7 @@ export const lookGroup: SettingsGroup = {
         toggle({
           id: 'tab-meds',
           title: 'Medicine',
-          hint: 'Your medicines, supplements, machines and schedules. Today is always there, and a hidden tab keeps everything in it.',
+          hint: 'Your medicines, supplements, machines and schedules. Home is always there, and a hidden tab keeps everything in it.',
           keywords: ['tab', 'tabs', 'bottom bar', 'navigation', ...['meds', 'medication', 'pills']],
           get: (s) => s.tabs.meds,
           set: (v, s) => ({ tabs: { ...s.tabs, meds: v } }),
@@ -76,22 +76,22 @@ export const lookGroup: SettingsGroup = {
           set: (v, s) => ({ tabs: { ...s.tabs, health: v } }),
         }),
         toggle({
+          id: 'tab-progress',
+          title: 'Insights',
+          hint: 'Streaks, badges, reports and reviews.',
+          keywords: ['tab', 'tabs', 'bottom bar', 'navigation', ...['streak', 'badges', 'report', 'progress']],
+          get: (s) => s.tabs.progress,
+          set: (v, s) => ({ tabs: { ...s.tabs, progress: v } }),
+        }),
+
+        toggle({
           id: 'tab-history',
           title: 'History',
           hint: 'The calendar of past days.',
           keywords: ['tab', 'tabs', 'bottom bar', 'navigation', ...['calendar', 'history', 'past']],
           get: (s) => s.tabs.history,
           set: (v, s) => ({ tabs: { ...s.tabs, history: v } }),
-        }),
-        toggle({
-          id: 'tab-progress',
-          title: 'Progress',
-          hint: 'Streaks, badges, reports and reviews.',
-          keywords: ['tab', 'tabs', 'bottom bar', 'navigation', ...['streak', 'badges', 'report', 'progress']],
-          get: (s) => s.tabs.progress,
-          set: (v, s) => ({ tabs: { ...s.tabs, progress: v } }),
-        }),
-      ],
+        }),      ],
     },
   ],
 };

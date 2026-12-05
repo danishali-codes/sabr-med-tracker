@@ -6,6 +6,10 @@ every screen, light and dark, are in [docs/screenshots](docs/screenshots).
 <!-- Each "## x.y" heading becomes a release named vx.y.0. "commit:" pins the release to
      an older commit; without it the release points at the merge that added the heading. -->
 
+## 0.22
+
+The phone app has a full-width navigation bar and updated forms and settings. Home puts doses taken and doses taken on time above the schedule. Find longer-term trends under Insights.
+
 ## 0.21
 
 Day switcher on Today, taking weekly and non-daily medicines on another day, partial dosages, 43 badges with unlock celebrations, and fixed notification action buttons.

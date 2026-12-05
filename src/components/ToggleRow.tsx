@@ -11,14 +11,14 @@ export function ToggleRow({ label, hint, value, onChange, disabled }: { label: s
         <Text style={st.label}>{label}</Text>
         {hint ? <Text style={st.hint}>{hint}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: c.primary }} />
+      <Switch accessibilityLabel={label} accessibilityHint={hint} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: c.primary }} />
     </View>
   );
 }
 
 export const useRowStyles = makeStyles((c) => ({
-  linkCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.card, borderRadius: 28, padding: 18, marginTop: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 },
+  linkCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.card, borderRadius: 16, padding: 16, marginTop: 14 },
+  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 },
   label: { fontSize: 15, color: c.text, fontWeight: '800' },
   hint: { fontSize: 13, color: c.muted, marginTop: 2, fontWeight: '600', lineHeight: 18 },
 }));

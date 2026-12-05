@@ -117,7 +117,7 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
   const s = useStyles();
   return (
     <View style={s.sectionRow}>
-      <Text style={s.sectionTitle}>{children}</Text>
+      <Text accessibilityRole="header" style={s.sectionTitle}>{children}</Text>
       {right}
     </View>
   );
@@ -149,7 +149,7 @@ export function Button({
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      style={[s.button, small && s.buttonSmall, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, kind === 'primary' && !small && s.buttonShadow, style]}
+      style={[s.button, small && s.buttonSmall, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, style]}
     >
       {icon}
       <Text style={[s.buttonText, small && s.buttonTextSmall, { color: fg }]}>{title}</Text>
@@ -203,6 +203,8 @@ export function Select<T extends string>({
                 const on = o.value === value;
                 return (
                   <Pressable
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
                     key={o.value}
                     onPress={() => {
                       onChange(o.value);
@@ -217,6 +219,7 @@ export function Select<T extends string>({
                 );
               })}
             </ScrollView>
+            <Button title="Cancel" kind="secondary" onPress={() => setOpen(false)} />
           </Pressable>
         </Pressable>
       </Modal>
@@ -260,6 +263,7 @@ export function ActionSheet({
           {subtitle ? <Text style={[s.optionText, { color: c.muted, marginLeft: 8, marginTop: -6, marginBottom: 8, flex: 0 }]}>{subtitle}</Text> : null}
           {actions.map((a) => (
             <Pressable
+              accessibilityRole="button"
               key={a.label}
               onPress={() => {
                 onClose();
@@ -381,31 +385,18 @@ export function Rings({
   );
 }
 
-/** Fades and slides its children in when first shown. */
-export function FadeIn({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: 420, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [v, delay]);
-  return (
-    <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] }]}>
-      {children}
-    </Animated.View>
-  );
+/** Shared section wrapper. Content appears immediately when navigating or scrolling. */
+export function FadeIn({ children, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={style}>{children}</View>;
 }
 
 const useStyles = makeStyles((c) => ({
   card: {
     backgroundColor: c.card,
     borderRadius: radius.card,
-    padding: 18,
-    marginBottom: 14,
-    shadowColor: c.shadow,
-    shadowOpacity: c.dark ? 0 : 0.07,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: c.dark ? 0 : 2,
-    borderWidth: c.dark ? 1 : 0,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: c.border,
   },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, marginBottom: 10, paddingHorizontal: 4 },
@@ -413,17 +404,18 @@ const useStyles = makeStyles((c) => ({
   button: {
     flexDirection: 'row',
     gap: 8,
-    paddingVertical: 15,
+    minHeight: 48,
+    paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: radius.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonShadow: { shadowColor: c.primary, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
-  buttonSmall: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: radius.chip },
+  buttonSmall: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: radius.button },
   buttonText: { fontSize: 16, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
   buttonTextSmall: { fontSize: 14 },
   chip: {
+    minHeight: 48, justifyContent: 'center',
     paddingVertical: 9,
     paddingHorizontal: 15,
     borderRadius: radius.chip,
@@ -451,8 +443,8 @@ const useStyles = makeStyles((c) => ({
   select: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   selectText: { flex: 1, fontSize: 16, fontWeight: '700', color: c.text },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: c.card, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, padding: 16, maxHeight: '90%' },
+  sheet: { backgroundColor: c.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 16, maxHeight: '90%' },
   sheetTitle: { fontSize: 18, fontWeight: '900', color: c.text, marginBottom: 10, marginLeft: 8 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 14 },
+  option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 14 },
   optionText: { flex: 1, fontSize: 16, fontWeight: '600', color: c.text },
 }));
