@@ -1,6 +1,6 @@
 import type { WidgetData } from './model';
 
-/** How the day is going decides the widget's colour: purple, green when done, gold when done all on time. */
+/** How the day is going decides the widget's colour: deep green, green when done, gold when done all on time. */
 export type Mood = 'day' | 'done' | 'gold';
 
 export function moodOf(data: Pick<WidgetData, 'complete' | 'gold'>): Mood {
@@ -30,14 +30,14 @@ export interface MoodColors {
 
 const LIGHT: Record<Mood, MoodColors> = {
   day: {
-    bg: '#6A4DF4',
+    bg: '#07564D',
     text: '#FFFFFF',
     muted: '#FFFFFFC7',
     rings: ['#FFFFFF', '#B8F5D9', '#FFD98A'],
     track: '#FFFFFF',
     trackOpacity: 0.2,
     button: '#FFFFFF',
-    onButton: '#5B3FE6',
+    onButton: '#07564D',
     button2: '#FFFFFF2E',
     onButton2: '#FFFFFF',
     confetti: '#FFFFFF',
@@ -75,14 +75,14 @@ const LIGHT: Record<Mood, MoodColors> = {
 
 const DARK: Record<Mood, MoodColors> = {
   day: {
-    bg: '#2A2170',
+    bg: '#073D36',
     text: '#FFFFFF',
     muted: '#FFFFFFB3',
     rings: ['#FFFFFF', '#9DF0CB', '#FFD27A'],
     track: '#FFFFFF',
     trackOpacity: 0.16,
     button: '#FFFFFF',
-    onButton: '#2A2170',
+    onButton: '#073D36',
     button2: '#FFFFFF24',
     onButton2: '#FFFFFF',
     confetti: '#FFFFFF',
@@ -136,8 +136,8 @@ export interface Surface {
 
 export function surface(dark: boolean): Surface {
   return dark
-    ? { bg: '#16161B', text: '#F2F2F7', muted: '#9A9AA6', faint: '#4E4E5A', primary: '#9B85FF', onPrimary: '#140F33', good: '#3DD9A0', line: '#26262D' }
-    : { bg: '#FFFFFF', text: '#17162B', muted: '#6E6C86', faint: '#B9B7CC', primary: '#6A4DF4', onPrimary: '#FFFFFF', good: '#16B582', line: '#EEEDF5' };
+    ? { bg: '#211B24', text: '#F7EFF8', muted: '#BFB3C2', faint: '#4E4E5A', primary: '#80D9C5', onPrimary: '#062D27', good: '#3DD9A0', line: '#3B303D' }
+    : { bg: '#FFFFFF', text: '#251C28', muted: '#5D5261', faint: '#B9B7CC', primary: '#07564D', onPrimary: '#FDF8F0', good: '#16B582', line: '#EEEDF5' };
 }
 
 export const BOLD = 'Nunito_800ExtraBold';
