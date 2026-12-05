@@ -32,16 +32,16 @@ export interface Palette {
 
 export const light: Palette = {
   dark: false,
-  bg: '#F3F2FA',
+  bg: '#FBF7F1',
   card: '#FFFFFF',
-  sunken: '#F2F1F8',
-  text: '#17162B',
-  muted: '#6E6C86',
+  sunken: '#CBECE3',
+  text: '#251C28',
+  muted: '#5D5261',
   faint: '#B9B7CC',
-  border: '#E7E5F1',
-  primary: '#6A4DF4',
-  primarySoft: '#EEEAFF',
-  onPrimary: '#FFFFFF',
+  border: '#DED6DF',
+  primary: '#07564D',
+  primarySoft: '#CBECE3',
+  onPrimary: '#FDF8F0',
   good: '#16B582',
   goodSoft: '#DDF7EC',
   warn: '#F29D0C',
@@ -50,24 +50,24 @@ export const light: Palette = {
   badSoft: '#FFE3E9',
   flame: '#FF7A3D',
   ice: '#3AB7F0',
-  hero: '#6A4DF4',
+  hero: '#07564D',
   rings: ['#FFFFFF', '#B8F5D9', '#FFD98A'],
-  shadow: '#4A3AA8',
+  shadow: '#073D36',
   tabBar: '#FFFFFF',
 };
 
 export const dark: Palette = {
   dark: true,
-  bg: '#0C0C10',
-  card: '#16161B',
-  sunken: '#202027',
-  text: '#F2F2F7',
-  muted: '#9A9AA6',
+  bg: '#17131A',
+  card: '#211B24',
+  sunken: '#193C36',
+  text: '#F7EFF8',
+  muted: '#BFB3C2',
   faint: '#4E4E5A',
-  border: '#26262D',
-  primary: '#9B85FF',
-  primarySoft: '#251F45',
-  onPrimary: '#140F33',
+  border: '#3B303D',
+  primary: '#80D9C5',
+  primarySoft: '#193C36',
+  onPrimary: '#062D27',
   good: '#3DD9A0',
   goodSoft: '#12302A',
   warn: '#FFB940',
@@ -76,10 +76,10 @@ export const dark: Palette = {
   badSoft: '#361721',
   flame: '#FF8A50',
   ice: '#5CC8FF',
-  hero: '#342887',
+  hero: '#073D36',
   rings: ['#FFFFFF', '#9DF0CB', '#FFD27A'],
   shadow: '#000000',
-  tabBar: '#16161B',
+  tabBar: '#211B24',
 };
 
 /** Dark mode on pure black, for OLED screens. */
@@ -126,5 +126,5 @@ export const FONT = {
   black: 'Nunito_900Black',
 };
 
-export const MED_COLORS = ['#6A4DF4', '#16B582', '#F29D0C', '#F04A68', '#3AB7F0', '#FF7A3D', '#C04DE8', '#64708A'];
+export const MED_COLORS = ['#07564D', '#16B582', '#F29D0C', '#F04A68', '#3AB7F0', '#FF7A3D', '#C04DE8', '#64708A'];
 

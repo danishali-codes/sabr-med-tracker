@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Sabr",
+    "name": "Sabr Health Tracker",
     "slug": "med-tracker",
     "scheme": "medtracker",
     "version": "0.21.0",
@@ -16,7 +16,7 @@
       "versionCode": 17,
       "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#6A4DF4",
+        "backgroundColor": "#073D36",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -49,7 +49,7 @@
       [
         "expo-notifications",
         {
-          "color": "#6A4DF4"
+          "color": "#07564D"
         }
       ],
       [

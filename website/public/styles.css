@@ -15,35 +15,35 @@
 
 /* Colours are the app's own (src/theme.ts). */
 :root {
-  --bg: #F3F2FA;
+  --bg: #FBF7F1;
   --card: #FFFFFF;
-  --sunken: #ECEAF6;
-  --text: #17162B;
-  --muted: #5E5C78;
-  --border: #E2E0EE;
-  --primary: #6A4DF4;
-  --primary-ink: #5236D9;
-  --primary-soft: #EEEAFF;
-  --on-primary: #FFFFFF;
+  --sunken: #CBECE3;
+  --text: #251C28;
+  --muted: #5D5261;
+  --border: #DED6DF;
+  --primary: #07564D;
+  --primary-ink: #07564D;
+  --primary-soft: #CBECE3;
+  --on-primary: #FDF8F0;
   --good: #0E9C6E;
   --good-soft: #DDF7EC;
   --frame: #1C1B2B;
-  --shadow: 0 1px 0 rgba(23, 22, 43, .04), 0 12px 28px -16px rgba(74, 58, 168, .35);
+  --shadow: 0 1px 0 rgba(23, 22, 43, .04), 0 12px 28px -16px rgba(7, 61, 54, .35);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0C0C10; --card: #16161B; --sunken: #121217; --text: #F2F2F7; --muted: #A2A2AE;
-    --border: #26262D; --primary: #9B85FF; --primary-ink: #B4A3FF; --primary-soft: #251F45;
-    --on-primary: #140F33; --good: #3DD9A0; --good-soft: #12302A; --frame: #2A2A33;
+    --bg: #17131A; --card: #211B24; --sunken: #193C36; --text: #F7EFF8; --muted: #BFB3C2;
+    --border: #3B303D; --primary: #80D9C5; --primary-ink: #80D9C5; --primary-soft: #193C36;
+    --on-primary: #062D27; --good: #3DD9A0; --good-soft: #12302A; --frame: #2A2A33;
     --shadow: 0 0 0 1px rgba(255, 255, 255, .02), 0 16px 32px -20px rgba(0, 0, 0, .9);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0C0C10; --card: #16161B; --sunken: #121217; --text: #F2F2F7; --muted: #A2A2AE;
-  --border: #26262D; --primary: #9B85FF; --primary-ink: #B4A3FF; --primary-soft: #251F45;
-  --on-primary: #140F33; --good: #3DD9A0; --good-soft: #12302A; --frame: #2A2A33;
+  --bg: #17131A; --card: #211B24; --sunken: #193C36; --text: #F7EFF8; --muted: #BFB3C2;
+  --border: #3B303D; --primary: #80D9C5; --primary-ink: #80D9C5; --primary-soft: #193C36;
+  --on-primary: #062D27; --good: #3DD9A0; --good-soft: #12302A; --frame: #2A2A33;
   --shadow: 0 0 0 1px rgba(255, 255, 255, .02), 0 16px 32px -20px rgba(0, 0, 0, .9);
   color-scheme: dark;
 }
@@ -90,7 +90,7 @@ section { padding: 72px 0; }
 .top-row { display: flex; align-items: center; gap: 12px; height: 60px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 900; font-size: 1.3rem; margin-right: auto; }
 .brand img { border-radius: 9px; }
-/* The heart on its own in light mode, on its purple tile in dark mode. */
+/* The heart on its own in light mode, on its green tile in dark mode. */
 .brand .logo-dark { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .brand .logo-light { display: none; }
