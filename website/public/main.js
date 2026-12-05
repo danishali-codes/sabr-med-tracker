@@ -7,15 +7,12 @@
     return t ? t === 'dark' : media.matches;
   }
 
-  // Screenshots come in light and dark; show the one that matches the page.
-  function syncShots() {
-    var suffix = isDark() ? '-dark' : '';
-    document.querySelectorAll('img[data-shot]').forEach(function (img) {
-      var want = '/shots/' + img.dataset.shot + suffix + '.png';
-      if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+  function syncThemeColor() {
+    var themeColor = getComputedStyle(root).getPropertyValue('--bg').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.setAttribute('content', themeColor);
+      meta.removeAttribute('media');
     });
-    var meta = document.querySelectorAll('meta[name="theme-color"]');
-    meta.forEach(function (m) { m.setAttribute('content', isDark() ? '#0C0C10' : '#F3F2FA'); m.removeAttribute('media'); });
   }
 
   document.querySelector('.theme').addEventListener('click', function () {
@@ -27,10 +24,33 @@
       if (root.dataset.theme) localStorage.setItem('theme', root.dataset.theme);
       else localStorage.removeItem('theme');
     } catch (e) {}
-    syncShots();
+    syncThemeColor();
   });
-  media.addEventListener('change', syncShots);
-  syncShots();
+  media.addEventListener('change', syncThemeColor);
+  syncThemeColor();
+
+  // Show the authentic screenshot at a readable size. The link still works
+  // without JS or a browser that supports modal dialogs.
+  var gallery = document.querySelector('.shot-dialog');
+  if (gallery && typeof gallery.showModal === 'function') {
+    var screenshot = gallery.querySelector('img');
+    var title = gallery.querySelector('h2');
+    var opener;
+    document.querySelectorAll('.shot-link').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        screenshot.src = link.href;
+        screenshot.alt = link.querySelector('img').alt;
+        title.textContent = link.dataset.caption;
+        gallery.showModal();
+      });
+    });
+    gallery.addEventListener('close', function () {
+      if (opener) opener.focus();
+    });
+  }
 
   // Version and size of the latest release, from this site's own API (cached on the server),
   // so the visitor's browser never talks to GitHub until they choose to download.
