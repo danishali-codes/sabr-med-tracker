@@ -3,19 +3,9 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { makeStyles, useTheme } from '../theme';
 import { PressableScale, Text } from './ui';
 
-/** Height of the floating tab bar, and its gap above the bottom edge. */
-export const TAB_BAR_HEIGHT = 68;
-export const tabBarBottom = (insetBottom: number) => Math.max(insetBottom, 12);
-
-/**
- * Scrollable tab screen with a large title, leaving room for the floating tab bar.
- * The status bar gets a solid strip so scrolled content never runs into the clock and icons,
- * and content fades out above the tab bar instead of being sliced by it.
- */
 export function Screen({
   title,
   subtitle,
@@ -27,19 +17,17 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const s = useStyles();
-  const barTop = tabBarBottom(insets.bottom) + TAB_BAR_HEIGHT;
-  const fade = 28;
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
         {...props}
-        contentContainerStyle={[{ paddingTop: insets.top + 12, paddingBottom: barTop + 32, paddingHorizontal: 18 }, props.contentContainerStyle]}
+        contentContainerStyle={[{ paddingTop: insets.top + 12, paddingBottom: 24, paddingHorizontal: 16 }, props.contentContainerStyle]}
       >
         {header ?? (
           <View style={s.header}>
             <View style={{ flex: 1 }}>
+              <Text accessibilityRole="header" style={s.title}>{title}</Text>
               {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
-              <Text style={s.title}>{title}</Text>
             </View>
             {right ?? <SettingsButton />}
           </View>
@@ -47,18 +35,6 @@ export function Screen({
         {children}
       </ScrollView>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { bottom: undefined, height: insets.top, backgroundColor: c.bg }]} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: barTop + fade }}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="tabFade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={c.bg} stopOpacity={0} />
-              <Stop offset={String(fade / (barTop + fade))} stopColor={c.bg} stopOpacity={1} />
-              <Stop offset="1" stopColor={c.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#tabFade)" />
-        </Svg>
-      </View>
     </View>
   );
 }
@@ -90,21 +66,16 @@ function SettingsButton() {
 
 const useStyles = makeStyles((c) => ({
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 18, gap: 10 },
-  subtitle: { fontSize: 14, fontWeight: '700', color: c.muted, textTransform: 'uppercase', letterSpacing: 0.8 },
-  title: { fontSize: 32, fontWeight: '900', color: c.text, letterSpacing: -0.5 },
+  subtitle: { fontSize: 14, fontWeight: '700', color: c.muted },
+  title: { fontSize: 28, fontWeight: '900', color: c.text, letterSpacing: -0.5 },
   round: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     backgroundColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: c.dark ? 1 : 0,
+    borderWidth: 1,
     borderColor: c.border,
-    shadowColor: c.shadow,
-    shadowOpacity: c.dark ? 0 : 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: c.dark ? 0 : 2,
   },
 }));

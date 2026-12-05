@@ -8,11 +8,11 @@ import { Confetti } from '../../components/Confetti';
 import { DoneList } from '../../components/DoneList';
 import { DoseRow } from '../../components/DoseRow';
 import { HealthToday } from '../../components/HealthToday';
-import { RoundButton, Screen } from '../../components/Screen';
+import { Screen } from '../../components/Screen';
 import { Button, Card, FadeIn, PressableScale, Ring, Rings, SectionTitle, Text } from '../../components/ui';
 import { addDays, diffDays, formatDateLong, formatTime, parseDateKey, relativeDayLabel, timeFromDate, weekdayOf, type DateKey } from '../../domain/dates';
 import { describeDose } from '../../domain/dose';
-import { adherence, isAnswered, isGoldDay } from '../../domain/progress';
+import { isAnswered, isGoldDay } from '../../domain/progress';
 import { routineAt } from '../../domain/routines';
 import { describeDays, setsOn } from '../../domain/sets';
 import { askTakenTime } from '../../components/takenTime';
@@ -137,7 +137,6 @@ export default function TodayScreen() {
   // The week containing viewDate, Monday first.
   const monday = addDays(viewDate, -((weekdayOf(viewDate) + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const weekPct = adherence(week.filter((d) => diffDays(d, today) >= 0).map((d) => byDate.get(d)).filter((x) => !!x));
 
   // Confetti when the last dose of Today is answered while the app is open.
   const wasDone = useRef({ date: viewDate, done: allDone });
@@ -187,7 +186,6 @@ export default function TodayScreen() {
         <PressableScale onPress={() => shiftDay(1)} haptic style={s.dayArrow} hitSlop={8} accessibilityLabel="Next day">
           <Ionicons name="chevron-forward" size={20} color={c.text} />
         </PressableScale>
-        <RoundButton icon="settings-outline" label="Settings" onPress={() => router.push('/settings')} />
       </View>
       {!isToday ? (
         <PressableScale onPress={() => setViewDate(today)} haptic style={s.backToday}>
@@ -200,7 +198,8 @@ export default function TodayScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen title={relativeDayLabel(viewDate, today)} subtitle={formatDateLong(viewDate)} header={dayHeader}>
+      <Screen title="Home">
+        {dayHeader}
         {isToday && perm && (!perm.notifications || !perm.exactAlarms) ? (
           <FadeIn>
             <Card style={{ backgroundColor: c.warnSoft }}>
@@ -223,24 +222,22 @@ export default function TodayScreen() {
                 stroke={Math.round(ringSize * 0.095)}
                 track="rgba(255,255,255,0.18)"
                 rings={[
-                  { value: answered, total: doses.length, color: c.rings[0] },
+                  { value: taken.length, total: doses.length, color: c.rings[0] },
                   { value: onTime, total: taken.length, color: c.rings[1] },
-                  { value: weekPct ?? 0, total: weekPct == null ? 0 : 1, color: c.rings[2] },
                 ]}
               >
                 <Text style={[s.ringBig, { fontSize: Math.round(ringSize * 0.2) }]} maxFontSizeMultiplier={1.2}>
-                  {answered}
+                  {taken.length}
                   <Text style={[s.ringOf, { fontSize: Math.round(ringSize * 0.12) }]}>/{doses.length}</Text>
                 </Text>
               </Rings>
               <View style={{ flex: 1, gap: 12 }}>
                 <Legend
                   color={c.rings[0]}
-                  label={isToday ? 'Doses today' : isFuture ? 'Scheduled' : 'Doses'}
-                  value={doses.length ? (isFuture ? `${doses.length} due` : `${answered} of ${doses.length}`) : 'None due'}
+                  label={isFuture ? 'Scheduled' : 'Doses taken'}
+                  value={doses.length ? (isFuture ? `${doses.length} due` : `${taken.length} of ${doses.length}`) : 'None due'}
                 />
                 <Legend color={c.rings[1]} label="On time" value={taken.length ? `${onTime} of ${taken.length}` : '–'} />
-                <Legend color={c.rings[2]} label={isToday ? 'This week' : 'That week'} value={weekPct == null ? '–' : `${Math.round(weekPct * 100)}%`} />
                 {suppDoses.length > 0 ? (
                   <Legend color={c.rings[0]} label="Supplements" value={isFuture ? `${suppDoses.length} due` : `${suppDone} of ${suppDoses.length}`} ring={{ value: suppDone, total: suppDoses.length }} />
                 ) : null}
@@ -252,95 +249,8 @@ export default function TodayScreen() {
                 ) : null}
               </View>
             </View>
-            <View style={s.heroPills}>
-              <View style={s.pill}>
-                <Ionicons name="flame" size={14} color="#fff" />
-                <Text style={s.pillText}>{progress.currentStreak} day streak</Text>
-              </View>
-              <View style={s.pill}>
-                <Ionicons name="snow-outline" size={14} color="#fff" />
-                <Text style={s.pillText}>{progress.freezes} {progress.freezes === 1 ? 'freeze' : 'freezes'}</Text>
-              </View>
-              {goldDay ? (
-                <View style={[s.pill, { backgroundColor: c.warn }]}>
-                  <Ionicons name="star" size={14} color="#fff" />
-                  <Text style={s.pillText}>All on time</Text>
-                </View>
-              ) : null}
-            </View>
           </View>
         </FadeIn>
-
-        <FadeIn delay={80}>
-          <Card style={s.week}>
-            {week.map((d) => {
-              const sum = byDate.get(d);
-              const future = diffDays(today, d) > 0;
-              const isRealToday = d === today;
-              const isSelected = d === viewDate;
-              const done = sum ? sum.taken + sum.skipped : 0;
-              return (
-                <PressableScale
-                  key={d}
-                  haptic
-                  onPress={() => setViewDate(d)}
-                  style={[s.weekDay, isSelected && { backgroundColor: c.primarySoft }]}
-                  accessibilityLabel={formatDateLong(d)}
-                >
-                  <Text style={[s.weekLetter, (isRealToday || isSelected) && { color: c.primary }]}>{'MTWTFSS'[(weekdayOf(d) + 6) % 7]}</Text>
-                  <Ring
-                    value={future ? 0 : done}
-                    total={future ? 0 : (sum?.scheduled ?? 0)}
-                    size={34}
-                    stroke={5}
-                    color={isGoldDay(sum) ? c.warn : sum?.status === 'complete' ? c.good : sum?.status === 'missed' ? c.bad : c.primary}
-                  >
-                    {isGoldDay(sum) ? (
-                      <Ionicons name="star" size={13} color={c.warn} />
-                    ) : sum?.status === 'complete' ? (
-                      <Ionicons name="checkmark" size={14} color={c.good} />
-                    ) : null}
-                  </Ring>
-                  <Text style={[s.weekNum, (isRealToday || isSelected) && { color: c.primary, fontWeight: '900' }]}>{parseDateKey(d).d}</Text>
-                </PressableScale>
-              );
-            })}
-          </Card>
-        </FadeIn>
-
-        {isToday ? <HealthToday today={today} enabled={settings.healthConnect} /> : null}
-
-        {isToday ? <MilestoneCard progress={progress} /> : null}
-        {isToday ? <EarnBackCard progress={progress} /> : null}
-        {isToday ? <FoodTimerCard key={version} /> : null}
-
-        {allDone ? (
-          <FadeIn>
-            <Card style={[s.done, { backgroundColor: goldDay ? c.warnSoft : c.goodSoft }]}>
-              <Ionicons name={goldDay ? 'star' : 'checkmark-circle'} size={30} color={goldDay ? c.warn : c.good} />
-              <View style={{ flex: 1 }}>
-                <Text style={[s.bannerTitle, { color: goldDay ? c.warn : c.good }]}>
-                  {goldDay ? 'A gold day' : isToday ? 'All done for today' : 'All done'}
-                </Text>
-                <Text style={s.bannerText}>{goldDay ? 'Every dose taken, and every one on time.' : 'Every dose is logged.'}</Text>
-              </View>
-            </Card>
-          </FadeIn>
-        ) : null}
-
-        {isToday ? <TimingCard meds={meds} settings={settings} today={today} version={version} /> : null}
-        {isToday ? <ReviewPrompt today={today} hasHistory={summariesCount > 20} /> : null}
-
-        {activeCount === 0 ? (
-          <FadeIn delay={120}>
-            <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
-              <Ionicons name="medkit-outline" size={40} color={c.muted} />
-              <Text style={s.emptyTitle}>Add your first medication</Text>
-              <Text style={[s.bannerText, { textAlign: 'center' }]}>Set its schedule once and the app reminds you every time it's due.</Text>
-              <Button title="Add medication" onPress={() => router.push('/med/new')} style={{ marginTop: 16 }} />
-            </Card>
-          </FadeIn>
-        ) : null}
 
         {isToday && overdue.length > 0 ? (
           <FadeIn delay={95}>
@@ -510,6 +420,78 @@ export default function TodayScreen() {
           defaultOpen={!isToday}
           viewDate={viewDate}
         />
+        <FadeIn delay={80}>
+          <Card style={s.week}>
+            {week.map((d) => {
+              const sum = byDate.get(d);
+              const future = diffDays(today, d) > 0;
+              const isRealToday = d === today;
+              const isSelected = d === viewDate;
+              const done = sum ? sum.taken + sum.skipped : 0;
+              return (
+                <PressableScale
+                  key={d}
+                  haptic
+                  onPress={() => setViewDate(d)}
+                  style={[s.weekDay, isSelected && { backgroundColor: c.primarySoft }]}
+                  accessibilityLabel={formatDateLong(d)}
+                >
+                  <Text style={[s.weekLetter, (isRealToday || isSelected) && { color: c.primary }]}>{'MTWTFSS'[(weekdayOf(d) + 6) % 7]}</Text>
+                  <Ring
+                    value={future ? 0 : done}
+                    total={future ? 0 : (sum?.scheduled ?? 0)}
+                    size={34}
+                    stroke={5}
+                    color={isGoldDay(sum) ? c.warn : sum?.status === 'complete' ? c.good : sum?.status === 'missed' ? c.bad : c.primary}
+                  >
+                    {isGoldDay(sum) ? (
+                      <Ionicons name="star" size={13} color={c.warn} />
+                    ) : sum?.status === 'complete' ? (
+                      <Ionicons name="checkmark" size={14} color={c.good} />
+                    ) : null}
+                  </Ring>
+                  <Text style={[s.weekNum, (isRealToday || isSelected) && { color: c.primary, fontWeight: '900' }]}>{parseDateKey(d).d}</Text>
+                </PressableScale>
+              );
+            })}
+          </Card>
+        </FadeIn>
+
+        {isToday ? <HealthToday today={today} enabled={settings.healthConnect} /> : null}
+
+        {isToday ? <MilestoneCard progress={progress} /> : null}
+        {isToday ? <EarnBackCard progress={progress} /> : null}
+        {isToday ? <FoodTimerCard key={version} /> : null}
+
+        {allDone ? (
+          <FadeIn>
+            <Card style={[s.done, { backgroundColor: goldDay ? c.warnSoft : c.goodSoft }]}>
+              <Ionicons name={goldDay ? 'star' : 'checkmark-circle'} size={30} color={goldDay ? c.warn : c.good} />
+              <View style={{ flex: 1 }}>
+                <Text style={[s.bannerTitle, { color: goldDay ? c.warn : c.good }]}>
+                  {goldDay ? 'A gold day' : isToday ? 'All done for today' : 'All done'}
+                </Text>
+                <Text style={s.bannerText}>{goldDay ? 'Every dose taken, and every one on time.' : 'Every dose is logged.'}</Text>
+              </View>
+            </Card>
+          </FadeIn>
+        ) : null}
+
+        {isToday ? <TimingCard meds={meds} settings={settings} today={today} version={version} /> : null}
+        {isToday ? <ReviewPrompt today={today} hasHistory={summariesCount > 20} /> : null}
+
+        {activeCount === 0 ? (
+          <FadeIn delay={120}>
+            <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
+              <Ionicons name="medkit-outline" size={40} color={c.muted} />
+              <Text style={s.emptyTitle}>Add your first medication</Text>
+              <Text style={[s.bannerText, { textAlign: 'center' }]}>Set its schedule once and the app reminds you every time it's due.</Text>
+              <Button title="Add medication" onPress={() => router.push('/med/new')} style={{ marginTop: 16 }} />
+            </Card>
+          </FadeIn>
+        ) : null}
+
+
 
         {isToday && asNeeded.length > 0 ? (
           <>

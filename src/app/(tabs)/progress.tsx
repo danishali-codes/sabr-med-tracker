@@ -36,7 +36,7 @@ export default function ProgressScreen() {
   const thisYear = Number(today.slice(0, 4));
 
   return (
-    <Screen title="Progress" subtitle="Keep it going">
+    <Screen title="Insights" subtitle="Medication trends">
       <FadeIn>
         <View style={[s.streak, { backgroundColor: c.flame }]}>
           <Flame />
